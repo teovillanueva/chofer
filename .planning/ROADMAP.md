@@ -77,7 +77,10 @@ Plans:
 3. When user deletes an agent, PTY subscription is cleaned up and no memory leaks occur
 4. Agent PTY state is accessible across components via TerminalContext
 
-**Plans:** TBD
+**Plans:** 1 plan
+
+Plans:
+- [ ] 03-01-PLAN.md — Create TerminalContext with version-signal bridge, scroll state, and lifecycle wiring
 
 ---
 
@@ -157,7 +160,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Native PTY Integration | 2/2 | Complete | 2026-04-15 |
 | 2. Terminal Emulation | 3/3 | Complete | 2026-04-15 |
-| 3. Context Layer Integration | 0/0 | Not started | - |
+| 3. Context Layer Integration | 0/1 | In progress | - |
 | 4. Terminal View Rendering | 0/0 | Not started | - |
 | 5. Input Forwarding | 0/0 | Not started | - |
 | 6. Lifecycle Management | 0/0 | Not started | - |

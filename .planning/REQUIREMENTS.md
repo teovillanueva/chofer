@@ -1,0 +1,120 @@
+# Requirements: Chofer
+
+**Defined:** 2026-04-15
+**Core Value:** Developers can spawn, monitor, and interact with multiple AI coding agents across repos from a single organized TUI
+
+## v1 Requirements
+
+Requirements for initial release. Each maps to roadmap phases.
+
+### PTY Execution
+
+- [ ] **PTY-01**: User can spawn a claude CLI agent in a session's worktree as a real terminal process
+- [ ] **PTY-02**: User can spawn a codex CLI agent in a session's worktree as a real terminal process
+- [ ] **PTY-03**: Agent PTY is spawned automatically when user creates an agent
+- [ ] **PTY-04**: Agent's CLI session ID (UUID) is stored so conversations can be resumed after restart
+
+### Terminal Rendering
+
+- [ ] **TERM-01**: User can see live agent terminal output with colors and ANSI formatting
+- [ ] **TERM-02**: Terminal rendering uses dirty-row updates (only changed rows re-render)
+- [ ] **TERM-03**: User can scroll up through agent's terminal history (scrollback buffer)
+
+### Input
+
+- [ ] **INPT-01**: User can type into the focused agent's terminal (keyboard input forwarded to PTY)
+- [ ] **INPT-02**: Special keys (Ctrl+C, arrows, etc.) are correctly encoded and forwarded to PTY
+- [ ] **INPT-03**: TUI shortcuts (Ctrl+K, Alt+arrows) are intercepted before reaching the PTY
+
+### Agent Lifecycle
+
+- [ ] **LIFE-01**: Agent status updates in real-time (idle → running → stopped/error)
+- [ ] **LIFE-02**: When agent's CLI process exits, agent is marked "stopped" and kept in the list
+- [ ] **LIFE-03**: User can restart a stopped agent, resuming the CLI session via stored session ID
+- [ ] **LIFE-04**: All agent processes are killed when Chofer exits
+
+### Terminal Resize
+
+- [ ] **RSIZ-01**: Terminal dimension changes propagate to all active PTYs
+- [ ] **RSIZ-02**: Resize is debounced and atomic (emulator + PTY synchronized)
+
+### Activity & Status
+
+- [ ] **ACTV-01**: Agents with new unread output show a visual activity indicator in sidebar/tabs
+- [ ] **ACTV-02**: Activity indicator clears when user views that agent's terminal
+
+### Git Context
+
+- [ ] **GIT-01**: Current git branch is displayed in session/agent UI
+
+## v2 Requirements
+
+Deferred to future release. Tracked but not in current roadmap.
+
+### Overview
+
+- **OVER-01**: Cross-repo agent status overview (aggregate view across all repos)
+
+### Enhanced Terminal
+
+- **TERM-04**: User can search text in agent terminal output
+- **TERM-05**: User can select and copy terminal text with keyboard (copy mode)
+
+### Power User
+
+- **POWR-01**: User can create sessions from templates (predefined agent configurations)
+- **POWR-02**: User can pause/resume agents (SIGSTOP/SIGCONT)
+- **POWR-03**: Split panes — multiple agent views side-by-side within a session
+
+### Background Persistence
+
+- **BKGD-01**: Agent processes survive Chofer exit (detach/reattach via shim process)
+- **BKGD-02**: User can reattach to running background agents on Chofer restart
+
+## Out of Scope
+
+| Feature | Reason |
+|---------|--------|
+| Custom AI harness / API integration | Chofer runs raw CLI tools, not its own AI layer |
+| Agent-to-agent communication | Complexity explosion, agents stay independent |
+| Web / mobile UI | Terminal-native is the differentiator |
+| Built-in git operations | Agents handle git; users have CLI and IDEs |
+| Plugin system | Premature — wait for clear use cases |
+| Built-in file browser | Agents can list/edit files, terminal has ls/cd |
+| Real-time collaboration | Single-user tool |
+| Terminal image support (Kitty) | Complex, defer until core is solid |
+
+## Traceability
+
+Which phases cover which requirements. Updated during roadmap creation.
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| PTY-01 | — | Pending |
+| PTY-02 | — | Pending |
+| PTY-03 | — | Pending |
+| PTY-04 | — | Pending |
+| TERM-01 | — | Pending |
+| TERM-02 | — | Pending |
+| TERM-03 | — | Pending |
+| INPT-01 | — | Pending |
+| INPT-02 | — | Pending |
+| INPT-03 | — | Pending |
+| LIFE-01 | — | Pending |
+| LIFE-02 | — | Pending |
+| LIFE-03 | — | Pending |
+| LIFE-04 | — | Pending |
+| RSIZ-01 | — | Pending |
+| RSIZ-02 | — | Pending |
+| ACTV-01 | — | Pending |
+| ACTV-02 | — | Pending |
+| GIT-01 | — | Pending |
+
+**Coverage:**
+- v1 requirements: 19 total
+- Mapped to phases: 0
+- Unmapped: 19 ⚠️
+
+---
+*Requirements defined: 2026-04-15*
+*Last updated: 2026-04-15 after initial definition*

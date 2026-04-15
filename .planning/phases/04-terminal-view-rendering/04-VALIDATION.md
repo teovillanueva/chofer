@@ -2,8 +2,8 @@
 phase: 4
 slug: terminal-view-rendering
 status: draft
-nyquist_compliant: false
-wave_0_complete: false
+nyquist_compliant: true
+wave_0_complete: true
 created: 2026-04-15
 ---
 
@@ -36,24 +36,22 @@ created: 2026-04-15
 
 ## Per-Task Verification Map
 
-| Task ID | Plan | Wave | Requirement | Test Type | Automated Command | File Exists | Status |
-|---------|------|------|-------------|-----------|-------------------|-------------|--------|
-| 04-01-01 | 01 | 1 | ACTV-01 | unit | `bun run test` | ❌ W0 | ⬜ pending |
-| 04-01-02 | 01 | 1 | ACTV-02 | unit | `bun run test` | ❌ W0 | ⬜ pending |
-| 04-02-01 | 02 | 1 | GIT-01 | unit | `bun run test` | ❌ W0 | ⬜ pending |
+| Task ID | Plan | Wave | Requirement | Test Type | Automated Command | Status |
+|---------|------|------|-------------|-----------|-------------------|--------|
+| 04-01-01 | 01 | 1 | ACTV-01 | unit | `bun test src/lib/__tests__/rgba-cache.test.ts src/lib/__tests__/cell-renderer.test.ts` | pending |
+| 04-01-02 | 01 | 1 | ACTV-02 | typecheck | `npx tsc --noEmit --pretty` | pending |
+| 04-02-01 | 02 | 2 | GIT-01 | unit | `bun test src/services/__tests__/git-context.test.ts` | pending |
+| 04-02-02 | 02 | 2 | ACTV-01, ACTV-02, GIT-01 | typecheck | `npx tsc --noEmit --pretty` | pending |
 
-*Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
+*Status: pending / green / red / flaky*
 
 ---
 
 ## Wave 0 Requirements
 
-- [ ] Test infrastructure setup if not already present
-- [ ] Test stubs for terminal rendering verification
-- [ ] Test stubs for activity indicator logic
-- [ ] Test stubs for git service functions
+Tests are co-created with implementation in each task (not pre-created in a separate Wave 0 plan). Each task's `<verify>` includes an `<automated>` command that runs the tests created within that task. No separate Wave 0 plan is needed.
 
-*If none: "Existing infrastructure covers all phase requirements."*
+*Existing infrastructure covers all phase requirements.*
 
 ---
 
@@ -70,11 +68,11 @@ created: 2026-04-15
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 10s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify commands
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] No Wave 0 gaps — tests co-created with implementation
+- [x] No watch-mode flags
+- [x] Feedback latency < 10s
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** ready

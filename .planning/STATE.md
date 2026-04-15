@@ -2,26 +2,27 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: planning
-stopped_at: Phase 3 context gathered
-last_updated: "2026-04-15T21:26:57.315Z"
+status: executing
+stopped_at: Completed 03-01-PLAN.md
+last_updated: "2026-04-15T22:01:14.946Z"
 progress:
   total_phases: 7
-  completed_phases: 2
-  total_plans: 5
-  completed_plans: 5
+  completed_phases: 3
+  total_plans: 6
+  completed_plans: 6
+  percent: 100
 ---
 
 # Project State: Chofer
 
 **Last Updated:** 2026-04-15
-**Status:** Ready to plan
+**Status:** Executing Phase 03
 
 ## Project Reference
 
 **Core Value:** Developers can spawn, monitor, and interact with multiple AI coding agents across repos from a single organized TUI
 
-**Current Focus:** Phase 2 - Terminal Emulation (Complete - 3 of 3 plans done)
+**Current Focus:** Phase 3 - Context Layer Integration (1 of 1 plans done)
 
 **Key Context:**
 - Terminal multiplexer for AI agents (claude, codex) running in embedded PTYs
@@ -32,23 +33,23 @@ progress:
 
 ## Current Position
 
-**Phase:** 02-terminal-emulation
-**Plan:** 3 of 3 complete
-**Task:** All tasks complete for Plan 03
-**Status:** Phase 02 Complete
+**Phase:** 03-context-layer-integration
+**Plan:** 1 of 1 complete
+**Task:** All tasks complete for Plan 01
+**Status:** Phase 03 Complete
 
 **Progress:**
-```
-[██████████] 100% (5/5 plans complete)
+[██████████] 100%
+[██████████] 100% (6/6 plans complete)
 ```
 
 ## Performance Metrics
 
 **Phases:**
 - Total: 7
-- Complete: 2
+- Complete: 3
 - In progress: 0
-- Remaining: 5
+- Remaining: 4
 
 **Requirements:**
 - Total v1: 19
@@ -57,8 +58,8 @@ progress:
 - Remaining: 11
 
 **Plans:**
-- Total: 5 (Phase 1: 2, Phase 2: 3)
-- Complete: 5
+- Total: 6 (Phase 1: 2, Phase 2: 3, Phase 3: 1)
+- Complete: 6
 - Failed: 0
 
 | Phase | Plan | Duration | Tasks | Files |
@@ -68,8 +69,10 @@ progress:
 | 02    | 01   | 9min     | 2     | 26    |
 | 02    | 02   | 10min    | 3     | 14    |
 | 02    | 03   | 2min     | 1     | 3     |
+| 03    | 01   | 6min     | 3     | 6     |
 
-**Velocity:** 15min per plan (5 samples)
+**Velocity:** 13min per plan (6 samples)
+| Phase 03 P01 | 6min | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -95,6 +98,11 @@ progress:
 | 2026-04-15 | Default color resolution when native reports (0,0,0) | Matches openmux pattern, correct for unset colors | Consistent cell rendering |
 | 2026-04-15 | 10,000 line scrollback limit per emulator | User decision from planning phase | Consistent memory usage per agent |
 | 2026-04-15 | Idempotent dispose pattern for emulator cleanup | Double-dispose safe from onExit + killAgent paths | No resource leak edge cases |
+| 2026-04-15 | DI-based createTerminalManager for testability | Tests instantiate manager directly with mock emulators, no JSX/component tree needed | Clean unit tests for reactive bridge |
+| 2026-04-15 | Module-level bridge for TerminalContext lifecycle | Avoids circular SessionContext<->TerminalContext imports | Safe cross-context communication |
+| 2026-04-15 | Added [test] preload to bunfig.toml | bun test needs explicit preload for @opentui/solid JSX transform | Tests can import .tsx modules |
+- [Phase 03]: DI-based createTerminalManager for testability (tests instantiate directly with mock emulators)
+- [Phase 03]: Module-level bridge functions avoid circular SessionContext<->TerminalContext imports
 
 ### Active TODOs
 
@@ -106,6 +114,7 @@ progress:
 - [x] Build libghostty-vt.dylib from Ghostty source
 - [x] Execute Plan 02: TypeScript emulator layer (FFI bindings)
 - [x] Execute Plan 03: Emulator-PTY integration wiring
+- [x] Execute Plan 03-01: TerminalContext reactive bridge
 
 ### Known Blockers
 
@@ -126,32 +135,31 @@ None currently.
 ## Session Continuity
 
 ### What Just Happened
-- Plan 02-03 executed: Emulator-PTY integration wiring
-- Created src/services/emulator.ts managing activeEmulators Map keyed by agent ID
-- Wired PTY onData -> emulator.write() in spawnAgent
-- Tied emulator lifecycle to PTY lifecycle (create/dispose on spawn/exit/kill)
-- Phase 02 (Terminal Emulation) fully complete: 3/3 plans done
+- Plan 03-01 executed: TerminalContext reactive bridge
+- Created src/contexts/TerminalContext.tsx with createTerminalManager, TerminalProvider, useTerminal
+- Wired per-agent version signals with macrotask coalescing for emulator onUpdate callbacks
+- Integrated lifecycle: registerAgent on PTY spawn, unregisterAgent on exit/removal
+- Phase 03 (Context Layer Integration) fully complete: 1/1 plans done
 
 ### Last Session
-- **Stopped at:** Phase 3 context gathered
-- **Timestamp:** 2026-04-15T21:14:13Z
+- **Stopped at:** Completed 03-01-PLAN.md
+- **Timestamp:** 2026-04-15T21:57:35Z
 
 ### Next Steps
-1. Begin Phase 03: Terminal context wiring
-2. Connect emulator state to Solid.js reactive context
+1. Begin Phase 04: Terminal View Rendering
+2. Build terminal renderer consuming TerminalContext version signals and emulator getDirtyUpdate
 
 ### Context for Next Session
 If resuming after interruption:
 - Phase 01 complete: zig-pty built with Zig 0.16, PTY service wired
 - Phase 02 complete: libghostty-vt built, TypeScript emulator layer operational, PTY-emulator integration wired
-- Key files: src/terminal/ (11 production files), src/services/emulator.ts, native/zig-ghostty-wrapper/
-- Emulator service: createAgentEmulator/getAgentEmulator/disposeAgentEmulator from src/services/emulator.ts
-- Entry point: `createEmulator(cols, rows)` from `src/terminal/index.ts`
-- Interface: `ITerminalEmulator` in `src/terminal/emulator-interface.ts`
-- Build ghostty-vt: `cd native/zig-ghostty-wrapper && /opt/homebrew/opt/zig@0.15/bin/zig build -Doptimize=ReleaseFast`
-- Build zig-pty: `cd native/zig-pty && zig build -Doptimize=ReleaseFast`
-- Run tests: `bun test src/terminal/`
+- Phase 03 complete: TerminalContext reactive bridge with version signals, scroll state, macrotask coalescing
+- Key new files: src/contexts/TerminalContext.tsx, src/contexts/__tests__/mock-emulator.ts
+- TerminalContext API: useTerminal() -> { getAgentVersion, getEmulator, getScrollState, setScrollOffset, scrollToBottom, scrollBy }
+- Provider tree: SessionProvider > TerminalProvider > CommandProvider
+- Pull-based: renderers call getEmulator(agentId)?.getDirtyUpdate(scrollState) when version changes
+- Run tests: `bun test src/contexts/__tests__/TerminalContext.test.ts`
 
 ---
 *State tracking initialized: 2026-04-15*
-*Last updated: 2026-04-15T21:14:13Z*
+*Last updated: 2026-04-15T21:57:35Z*

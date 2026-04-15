@@ -34,7 +34,11 @@ This roadmap delivers PTY-based AI agent execution with terminal rendering in a 
 4. When Chofer exits, all agent processes terminate cleanly with no zombie processes
 5. PTY file descriptors are properly closed when agents are removed (no FD leaks)
 
-**Plans:** TBD
+**Plans:** 2 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — Extract zig-pty native library, extend DB schema and Agent type for PTY tracking
+- [ ] 01-02-PLAN.md — Create PTY service, wire spawn/cleanup into SessionContext and exit handlers
 
 ---
 
@@ -146,7 +150,7 @@ This roadmap delivers PTY-based AI agent execution with terminal rendering in a 
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Native PTY Integration | 0/0 | Not started | - |
+| 1. Native PTY Integration | 0/2 | Planning complete | - |
 | 2. Terminal Emulation | 0/0 | Not started | - |
 | 3. Context Layer Integration | 0/0 | Not started | - |
 | 4. Terminal View Rendering | 0/0 | Not started | - |
@@ -160,7 +164,7 @@ This roadmap delivers PTY-based AI agent execution with terminal rendering in a 
 
 - Phases 1-2 (Native PTY + Terminal Emulation) may require deeper research during planning due to native library extraction complexity (zig-pty, libghostty-vt)
 - All other phases use standard patterns (Solid.js contexts, OpenTUI rendering, Unix signals)
-- Research identified AsyncDisposableStack pattern from openmux for resource cleanup - apply in Phase 1
+- Research identified AsyncDisposableStack pattern from openmux for resource cleanup - skipped for Phase 1 in favor of simpler Map + explicit cleanup (per research recommendation)
 - Phase 3 has no direct requirement mappings but is essential for multi-agent coordination and subscription management
 
 ---

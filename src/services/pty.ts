@@ -3,6 +3,7 @@ import { Terminal } from "../../native/zig-pty/ts/terminal";
 import type { AgentCommand } from "./types";
 import { choferDb } from "./db";
 import { logger } from "./logger";
+import { createAgentEmulator, disposeAgentEmulator, disposeAllEmulators } from "./emulator";
 
 export interface SpawnOptions {
   agentId: string;
@@ -51,10 +52,19 @@ export function spawnAgent(options: SpawnOptions): IPty {
 
   const pty = new Terminal(file, args, { cols, rows, cwd, env });
 
+  // Create emulator for this agent and wire PTY output into it
+  const emulator = createAgentEmulator(agentId, cols, rows);
+  pty.onData((data: string) => {
+    if (!emulator.isDisposed) {
+      emulator.write(data);
+    }
+  });
+
   activePtys.set(agentId, pty);
 
   pty.onExit(() => {
     activePtys.delete(agentId);
+    disposeAgentEmulator(agentId);
     choferDb.updateAgentStatus(agentId, "stopped");
     choferDb.updateAgentPid(agentId, null);
     logger.info({ agentId, pid: pty.pid }, "PTY exited");
@@ -75,6 +85,7 @@ export function killAgent(agentId: string): void {
 
   // Remove from map immediately to prevent double-kill
   activePtys.delete(agentId);
+  disposeAgentEmulator(agentId);
 
   const pid = pty.pid;
   pty.kill("SIGTERM");
@@ -102,6 +113,7 @@ export function killAllAgents(): void {
     pty.kill();
   }
   activePtys.clear();
+  disposeAllEmulators();
   logger.info({ count }, "All PTYs killed");
 }
 

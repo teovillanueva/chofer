@@ -2,8 +2,8 @@
 phase: 2
 slug: terminal-emulation
 status: draft
-nyquist_compliant: false
-wave_0_complete: false
+nyquist_compliant: true
+wave_0_complete: true
 created: 2026-04-15
 ---
 
@@ -38,28 +38,27 @@ created: 2026-04-15
 
 | Task ID | Plan | Wave | Requirement | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|-----------|-------------------|-------------|--------|
-| 02-01-01 | 01 | 1 | TERM-01 | smoke | `cd native/zig-ghostty-wrapper && zig build -Doptimize=ReleaseFast` | Wave 0 | ⬜ pending |
-| 02-01-02 | 01 | 1 | TERM-01 | unit | `bun test src/terminal/cell-converter.test.ts` | Wave 0 | ⬜ pending |
-| 02-02-01 | 02 | 1 | TERM-01 | unit | `bun test src/terminal/emulator.test.ts -t "colors"` | Wave 0 | ⬜ pending |
-| 02-02-02 | 02 | 1 | TERM-02 | unit | `bun test src/terminal/emulator.test.ts -t "dirty"` | Wave 0 | ⬜ pending |
-| 02-02-03 | 02 | 1 | TERM-02 | unit | `bun test src/terminal/dirty-state.test.ts` | Wave 0 | ⬜ pending |
-| 02-03-01 | 03 | 2 | TERM-03 | unit | `bun test src/terminal/emulator.test.ts -t "scrollback"` | Wave 0 | ⬜ pending |
-| 02-03-02 | 03 | 2 | TERM-03 | unit | `bun test src/terminal/emulator.test.ts -t "trim"` | Wave 0 | ⬜ pending |
-| 02-03-03 | 03 | 2 | TERM-03 | unit | `bun test src/terminal/emulator.test.ts -t "alternate"` | Wave 0 | ⬜ pending |
+| 02-01-01 | 01 | 1 | TERM-01 | smoke | `cd native/zig-ghostty-wrapper && zig build -Doptimize=ReleaseFast` | N/A (build) | pending |
+| 02-01-02 | 01 | 1 | TERM-01 | smoke | `nm -gU native/zig-ghostty-wrapper/zig-out/lib/libghostty-vt.dylib \| grep ghostty_` | N/A (symbol check) | pending |
+| 02-02-00 | 02 | 2 | TERM-01,02,03 | stub | `bun test src/terminal/ --bail` | Wave 0 (Task 0 creates) | pending |
+| 02-02-01 | 02 | 2 | TERM-01 | unit | `bun test src/terminal/cell-converter.test.ts` | Created by 02-02 Task 0, promoted by Task 1 | pending |
+| 02-02-02 | 02 | 2 | TERM-01,02,03 | integration | `bun test src/terminal/emulator.test.ts` | Created by 02-02 Task 0, promoted by Task 2 | pending |
+| 02-02-03 | 02 | 2 | TERM-02 | unit | `bun test src/terminal/dirty-state.test.ts` | Created by 02-02 Task 0, promoted by Task 2 | pending |
+| 02-03-01 | 03 | 3 | TERM-01,02,03 | integration | `npx tsc --noEmit` | N/A (type check) | pending |
 
-*Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
+*Status: pending / green / red / flaky*
 
 ---
 
 ## Wave 0 Requirements
 
-- [ ] `native/zig-ghostty-wrapper/` -- extract native library from openmux reference
-- [ ] `vendor/ghostty/` -- Git submodule for VT parser dependency
-- [ ] `src/terminal/emulator.test.ts` -- stubs for TERM-01, TERM-02, TERM-03
-- [ ] `src/terminal/cell-converter.test.ts` -- stubs for TERM-01 cell conversion
-- [ ] `src/terminal/dirty-state.test.ts` -- stubs for TERM-02 dirty tracking
+All Wave 0 items are handled within the plan tasks:
 
-*If none: "Existing infrastructure covers all phase requirements."*
+- [x] `native/zig-ghostty-wrapper/` -- Plan 01, Task 1 (extract native library from openmux reference)
+- [x] `vendor/ghostty/` -- Plan 01, Task 1 (git submodule for VT parser dependency)
+- [x] `src/terminal/emulator.test.ts` -- Plan 02, Task 0 (creates stubs), Task 2 (promotes to real tests)
+- [x] `src/terminal/cell-converter.test.ts` -- Plan 02, Task 0 (creates stubs), Task 1 (promotes to real tests)
+- [x] `src/terminal/dirty-state.test.ts` -- Plan 02, Task 0 (creates stubs), Task 2 (promotes to real tests)
 
 ---
 
@@ -75,11 +74,11 @@ created: 2026-04-15
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 15s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] No watch-mode flags
+- [x] Feedback latency < 15s
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** approved

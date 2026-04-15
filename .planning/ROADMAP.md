@@ -11,7 +11,7 @@ This roadmap delivers PTY-based AI agent execution with terminal rendering in a 
 ## Phases
 
 - [x] **Phase 1: Native PTY Integration** - Spawn agent processes with PTY, read/write I/O, cleanup
-- [ ] **Phase 2: Terminal Emulation** - Parse VT sequences, maintain screen buffer, scrollback
+- [x] **Phase 2: Terminal Emulation** - Parse VT sequences, maintain screen buffer, scrollback
 - [ ] **Phase 3: Context Layer Integration** - Bridge PTY layer with Solid.js reactivity, subscription management
 - [ ] **Phase 4: Terminal View Rendering** - Render agent output in TUI with dirty-row optimization
 - [ ] **Phase 5: Input Forwarding** - Route keyboard input to focused agent PTY
@@ -55,12 +55,12 @@ Plans:
 3. User can scroll up through agent terminal history beyond visible viewport
 4. Terminal correctly handles alternate screen (vim, less) and restores to normal screen on exit
 
-**Plans:** 2/3 plans executed
+**Plans:** 3/3 plans executed
 
 Plans:
-- [ ] 02-01-PLAN.md — Extract and build native libghostty-vt library with Ghostty submodule
-- [ ] 02-02-PLAN.md — Create TypeScript emulator layer (types, FFI bindings, ChoferEmulator)
-- [ ] 02-03-PLAN.md — Wire emulator into PTY service for automatic output parsing
+- [x] 02-01-PLAN.md — Extract and build native libghostty-vt library with Ghostty submodule
+- [x] 02-02-PLAN.md — Create TypeScript emulator layer (types, FFI bindings, ChoferEmulator)
+- [x] 02-03-PLAN.md — Wire emulator into PTY service for automatic output parsing
 
 ---
 
@@ -156,14 +156,14 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Native PTY Integration | 2/2 | Complete | 2026-04-15 |
-| 2. Terminal Emulation | 2/3 | In Progress|  |
+| 2. Terminal Emulation | 3/3 | Complete | 2026-04-15 |
 | 3. Context Layer Integration | 0/0 | Not started | - |
 | 4. Terminal View Rendering | 0/0 | Not started | - |
 | 5. Input Forwarding | 0/0 | Not started | - |
 | 6. Lifecycle Management | 0/0 | Not started | - |
 | 7. Terminal Resize | 0/0 | Not started | - |
 
-**Overall Progress:** 1/7 phases complete (14%)
+**Overall Progress:** 2/7 phases complete (29%)
 
 ## Notes
 

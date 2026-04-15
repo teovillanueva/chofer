@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 02-02-PLAN.md
-last_updated: "2026-04-15T21:11:21.244Z"
+stopped_at: Completed 02-03-PLAN.md
+last_updated: "2026-04-15T21:14:13.000Z"
 progress:
   total_phases: 7
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 5
-  completed_plans: 4
+  completed_plans: 5
 ---
 
 # Project State: Chofer
@@ -21,7 +21,7 @@ progress:
 
 **Core Value:** Developers can spawn, monitor, and interact with multiple AI coding agents across repos from a single organized TUI
 
-**Current Focus:** Phase 2 - Terminal Emulation (Plan 2 of 3 complete)
+**Current Focus:** Phase 2 - Terminal Emulation (Complete - 3 of 3 plans done)
 
 **Key Context:**
 - Terminal multiplexer for AI agents (claude, codex) running in embedded PTYs
@@ -33,32 +33,32 @@ progress:
 ## Current Position
 
 **Phase:** 02-terminal-emulation
-**Plan:** 2 of 3 complete
-**Task:** All tasks complete for Plan 02
-**Status:** Executing Phase 02
+**Plan:** 3 of 3 complete
+**Task:** All tasks complete for Plan 03
+**Status:** Phase 02 Complete
 
 **Progress:**
 ```
-[████████░░] 80% (4/5 plans complete)
+[██████████] 100% (5/5 plans complete)
 ```
 
 ## Performance Metrics
 
 **Phases:**
 - Total: 7
-- Complete: 1
+- Complete: 2
 - In progress: 0
-- Remaining: 6
+- Remaining: 5
 
 **Requirements:**
 - Total v1: 19
-- Complete: 5
+- Complete: 8
 - In progress: 0
-- Remaining: 14
+- Remaining: 11
 
 **Plans:**
 - Total: 5 (Phase 1: 2, Phase 2: 3)
-- Complete: 4
+- Complete: 5
 - Failed: 0
 
 | Phase | Plan | Duration | Tasks | Files |
@@ -67,8 +67,9 @@ progress:
 | 01    | 02   | 28min    | 2     | 5     |
 | 02    | 01   | 9min     | 2     | 26    |
 | 02    | 02   | 10min    | 3     | 14    |
+| 02    | 03   | 2min     | 1     | 3     |
 
-**Velocity:** 18min per plan (4 samples)
+**Velocity:** 15min per plan (5 samples)
 
 ## Accumulated Context
 
@@ -92,6 +93,8 @@ progress:
 | 2026-04-15 | Simplified ITerminalEmulator to v1 subset (12 methods) | Skip search/kitty/title for v1, add later | Clean interface for Phase 3 consumers |
 | 2026-04-15 | Zero-allocation cell pool for viewport reads | Reuse GhosttyCell objects, avoid GC pressure | High-frequency terminal output performance |
 | 2026-04-15 | Default color resolution when native reports (0,0,0) | Matches openmux pattern, correct for unset colors | Consistent cell rendering |
+| 2026-04-15 | 10,000 line scrollback limit per emulator | User decision from planning phase | Consistent memory usage per agent |
+| 2026-04-15 | Idempotent dispose pattern for emulator cleanup | Double-dispose safe from onExit + killAgent paths | No resource leak edge cases |
 
 ### Active TODOs
 
@@ -102,7 +105,7 @@ progress:
 - [x] Begin Phase 02: Terminal Emulation
 - [x] Build libghostty-vt.dylib from Ghostty source
 - [x] Execute Plan 02: TypeScript emulator layer (FFI bindings)
-- [ ] Execute Plan 03: Integration testing
+- [x] Execute Plan 03: Emulator-PTY integration wiring
 
 ### Known Blockers
 
@@ -123,25 +126,26 @@ None currently.
 ## Session Continuity
 
 ### What Just Happened
-- Plan 02-02 executed: TypeScript emulator layer wrapping libghostty-vt via Bun FFI
-- Created src/terminal/ module with 11 production files and 3 test files
-- ChoferEmulator implements ITerminalEmulator v1 with dirty-row tracking, scrollback cache, OSC stripping
-- 28 tests pass: cell conversion, dirty state, emulator integration
-- All code type-checks cleanly
+- Plan 02-03 executed: Emulator-PTY integration wiring
+- Created src/services/emulator.ts managing activeEmulators Map keyed by agent ID
+- Wired PTY onData -> emulator.write() in spawnAgent
+- Tied emulator lifecycle to PTY lifecycle (create/dispose on spawn/exit/kill)
+- Phase 02 (Terminal Emulation) fully complete: 3/3 plans done
 
 ### Last Session
-- **Stopped at:** Completed 02-02-PLAN.md
-- **Timestamp:** 2026-04-15T21:08:18Z
+- **Stopped at:** Completed 02-03-PLAN.md
+- **Timestamp:** 2026-04-15T21:14:13Z
 
 ### Next Steps
-1. Execute Phase 02 Plan 03: Integration testing
-2. Begin Phase 03: Terminal context wiring
+1. Begin Phase 03: Terminal context wiring
+2. Connect emulator state to Solid.js reactive context
 
 ### Context for Next Session
 If resuming after interruption:
 - Phase 01 complete: zig-pty built with Zig 0.16, PTY service wired
-- Phase 02 Plans 01-02 complete: libghostty-vt built, TypeScript emulator layer operational
-- Key files: src/terminal/ (11 production files), native/zig-ghostty-wrapper/
+- Phase 02 complete: libghostty-vt built, TypeScript emulator layer operational, PTY-emulator integration wired
+- Key files: src/terminal/ (11 production files), src/services/emulator.ts, native/zig-ghostty-wrapper/
+- Emulator service: createAgentEmulator/getAgentEmulator/disposeAgentEmulator from src/services/emulator.ts
 - Entry point: `createEmulator(cols, rows)` from `src/terminal/index.ts`
 - Interface: `ITerminalEmulator` in `src/terminal/emulator-interface.ts`
 - Build ghostty-vt: `cd native/zig-ghostty-wrapper && /opt/homebrew/opt/zig@0.15/bin/zig build -Doptimize=ReleaseFast`
@@ -150,4 +154,4 @@ If resuming after interruption:
 
 ---
 *State tracking initialized: 2026-04-15*
-*Last updated: 2026-04-15T21:08:18Z*
+*Last updated: 2026-04-15T21:14:13Z*

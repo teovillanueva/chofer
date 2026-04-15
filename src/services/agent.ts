@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { choferDb } from "./db";
 import type { Agent, AgentCommand } from "./types";
 
@@ -7,12 +8,14 @@ export function addAgent(sessionId: string, command: AgentCommand, name?: string
   const agentId = `agent-${nextAgentId++}`;
   choferDb.setNextId("agent", nextAgentId);
 
+  const cliSessionId = randomUUID();
+
   const agent: Agent = {
     id: agentId,
     name: name ?? `${command} ${nextAgentId - 1}`,
     status: "idle",
     command,
-    cliSessionId: null,
+    cliSessionId,
     pid: null,
     createdAt: Date.now(),
   };

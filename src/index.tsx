@@ -1,11 +1,20 @@
-import { TextAttributes } from "@opentui/core";
 import { render } from "@opentui/solid";
+import { App } from "./App";
+import { ptyService } from "./services";
 
-render(() => (
-  <box alignItems="center" justifyContent="center" flexGrow={1}>
-    <box justifyContent="center" alignItems="flex-end">
-      <ascii_font font="tiny" text="OpenTUI" />
-      <text attributes={TextAttributes.DIM}>What will you build?</text>
-    </box>
-  </box>
-));
+// Clean up orphaned processes from previous crash (LIFE-04 / startup safety)
+ptyService.cleanupOrphans();
+
+// Register exit handlers (LIFE-04)
+let cleanupCalled = false;
+function cleanup() {
+  if (cleanupCalled) return;
+  cleanupCalled = true;
+  ptyService.killAllAgents();
+}
+
+process.on("SIGINT", () => { cleanup(); process.exit(0); });
+process.on("SIGTERM", () => { cleanup(); process.exit(0); });
+process.on("exit", cleanup); // Synchronous fallback
+
+render(() => <App />);

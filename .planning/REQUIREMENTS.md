@@ -9,10 +9,10 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### PTY Execution
 
-- [ ] **PTY-01**: User can spawn a claude CLI agent in a session's worktree as a real terminal process
-- [ ] **PTY-02**: User can spawn a codex CLI agent in a session's worktree as a real terminal process
-- [ ] **PTY-03**: Agent PTY is spawned automatically when user creates an agent
-- [ ] **PTY-04**: Agent's CLI session ID (UUID) is stored so conversations can be resumed after restart
+- [x] **PTY-01**: User can spawn a claude CLI agent in a session's worktree as a real terminal process
+- [x] **PTY-02**: User can spawn a codex CLI agent in a session's worktree as a real terminal process
+- [x] **PTY-03**: Agent PTY is spawned automatically when user creates an agent
+- [x] **PTY-04**: Agent's CLI session ID (UUID) is stored so conversations can be resumed after restart
 
 ### Terminal Rendering
 
@@ -31,7 +31,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **LIFE-01**: Agent status updates in real-time (idle → running → stopped/error)
 - [ ] **LIFE-02**: When agent's CLI process exits, agent is marked "stopped" and kept in the list
 - [ ] **LIFE-03**: User can restart a stopped agent, resuming the CLI session via stored session ID
-- [ ] **LIFE-04**: All agent processes are killed when Chofer exits
+- [x] **LIFE-04**: All agent processes are killed when Chofer exits
 
 ### Terminal Resize
 
@@ -90,10 +90,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| PTY-01 | Phase 1 | Pending |
-| PTY-02 | Phase 1 | Pending |
-| PTY-03 | Phase 1 | Pending |
-| PTY-04 | Phase 1 | Pending |
+| PTY-01 | Phase 1 | Complete |
+| PTY-02 | Phase 1 | Complete |
+| PTY-03 | Phase 1 | Complete |
+| PTY-04 | Phase 1 | Complete |
 | TERM-01 | Phase 2 | Pending |
 | TERM-02 | Phase 2 | Pending |
 | TERM-03 | Phase 2 | Pending |
@@ -103,7 +103,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | LIFE-01 | Phase 6 | Pending |
 | LIFE-02 | Phase 6 | Pending |
 | LIFE-03 | Phase 6 | Pending |
-| LIFE-04 | Phase 1 | Pending |
+| LIFE-04 | Phase 1 | Complete |
 | RSIZ-01 | Phase 7 | Pending |
 | RSIZ-02 | Phase 7 | Pending |
 | ACTV-01 | Phase 4 | Pending |

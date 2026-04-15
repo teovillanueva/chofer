@@ -10,7 +10,7 @@ This roadmap delivers PTY-based AI agent execution with terminal rendering in a 
 
 ## Phases
 
-- [ ] **Phase 1: Native PTY Integration** - Spawn agent processes with PTY, read/write I/O, cleanup
+- [x] **Phase 1: Native PTY Integration** - Spawn agent processes with PTY, read/write I/O, cleanup
 - [ ] **Phase 2: Terminal Emulation** - Parse VT sequences, maintain screen buffer, scrollback
 - [ ] **Phase 3: Context Layer Integration** - Bridge PTY layer with Solid.js reactivity, subscription management
 - [ ] **Phase 4: Terminal View Rendering** - Render agent output in TUI with dirty-row optimization
@@ -37,8 +37,8 @@ This roadmap delivers PTY-based AI agent execution with terminal rendering in a 
 **Plans:** 2 plans
 
 Plans:
-- [ ] 01-01-PLAN.md — Extract zig-pty native library, extend DB schema and Agent type for PTY tracking
-- [ ] 01-02-PLAN.md — Create PTY service, wire spawn/cleanup into SessionContext and exit handlers
+- [x] 01-01-PLAN.md — Extract zig-pty native library, extend DB schema and Agent type for PTY tracking
+- [x] 01-02-PLAN.md — Create PTY service, wire spawn/cleanup into SessionContext and exit handlers
 
 ---
 
@@ -150,7 +150,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Native PTY Integration | 0/2 | Planning complete | - |
+| 1. Native PTY Integration | 2/2 | Complete | 2026-04-15 |
 | 2. Terminal Emulation | 0/0 | Not started | - |
 | 3. Context Layer Integration | 0/0 | Not started | - |
 | 4. Terminal View Rendering | 0/0 | Not started | - |
@@ -158,7 +158,7 @@ Plans:
 | 6. Lifecycle Management | 0/0 | Not started | - |
 | 7. Terminal Resize | 0/0 | Not started | - |
 
-**Overall Progress:** 0/7 phases complete (0%)
+**Overall Progress:** 1/7 phases complete (14%)
 
 ## Notes
 

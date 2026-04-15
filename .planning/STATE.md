@@ -7,7 +7,7 @@
 
 **Core Value:** Developers can spawn, monitor, and interact with multiple AI coding agents across repos from a single organized TUI
 
-**Current Focus:** Phase 1 - Native PTY Integration (Plan 01 complete, Plan 02 next)
+**Current Focus:** Phase 1 - Native PTY Integration (COMPLETE - all plans done)
 
 **Key Context:**
 - Terminal multiplexer for AI agents (claude, codex) running in embedded PTYs
@@ -19,39 +19,40 @@
 ## Current Position
 
 **Phase:** 01-native-pty-integration
-**Plan:** 1 of 2 complete
-**Task:** All tasks complete for Plan 01
-**Status:** Ready for Plan 02
+**Plan:** 2 of 2 complete
+**Task:** All tasks complete for Plan 02
+**Status:** Phase 01 complete, ready for Phase 02
 
 **Progress:**
 ```
-[██░░░░░░░░░░░░░░░░░░] 0% (0/7 phases complete)
+[███░░░░░░░░░░░░░░░░░] 14% (1/7 phases complete)
 ```
 
 ## Performance Metrics
 
 **Phases:**
 - Total: 7
-- Complete: 0
-- In progress: 1
+- Complete: 1
+- In progress: 0
 - Remaining: 6
 
 **Requirements:**
 - Total v1: 19
-- Complete: 0
-- In progress: 5
+- Complete: 5
+- In progress: 0
 - Remaining: 14
 
 **Plans:**
 - Total: 2 (Phase 1)
-- Complete: 1
+- Complete: 2
 - Failed: 0
 
 | Phase | Plan | Duration | Tasks | Files |
 |-------|------|----------|-------|-------|
 | 01    | 01   | 25min    | 2     | 31    |
+| 01    | 02   | 28min    | 2     | 5     |
 
-**Velocity:** 25min per plan (1 sample)
+**Velocity:** 26min per plan (2 samples)
 
 ## Accumulated Context
 
@@ -65,13 +66,18 @@
 | 2026-04-15 | Kill agents on exit (v1), defer background persistence to v2 | Simplifies lifecycle, reduces complexity | LIFE-04 in Phase 1 |
 | 2026-04-15 | Created sync.zig wrapping pthreads for Zig 0.16 | std.Thread.Mutex/Condition/sleep removed in Zig 0.16; Io-based API too invasive | All native sync uses sync.zig |
 | 2026-04-15 | Used std.mem.zeroes for pthread init | PTHREAD_MUTEX_INITIALIZER macro not translatable by Zig cImport | Portable POSIX-compliant |
+| 2026-04-15 | UUID v4 generated at agent creation time | cliSessionId available before PTY spawn, stored in DB immediately | All agents have CLI session IDs |
+| 2026-04-15 | killAllAgents synchronous for exit handlers | SIGINT/SIGTERM need fast cleanup before process.exit() | Clean shutdown guaranteed |
+| 2026-04-15 | Spawn failures set agent status to error, no auto-retry | User decision from planning phase | Explicit error state in UI |
+| 2026-04-15 | Separate onExit handlers: pty.ts for DB, SessionContext for reactive state | Avoids coupling service layer to UI framework | Clean separation of concerns |
 
 ### Active TODOs
 
 - [x] Extract zig-pty from openmux reference
 - [x] Set up Zig build toolchain for native libraries
 - [x] Extend Agent type and DB schema for PTY tracking
-- [ ] Execute Plan 02: PTY service layer and spawn lifecycle
+- [x] Execute Plan 02: PTY service layer and spawn lifecycle
+- [ ] Begin Phase 02: Terminal Emulation
 
 ### Known Blockers
 
@@ -92,25 +98,26 @@ None currently.
 ## Session Continuity
 
 ### What Just Happened
-- Plan 01 executed: zig-pty native library extracted and built, Agent type extended
-- sync.zig created to handle Zig 0.16 breaking changes (2 auto-fixed deviations)
-- libzig_pty.dylib built successfully via zig build -Doptimize=ReleaseFast
+- Plan 02 executed: PTY service module created, wired into SessionContext and exit handlers
+- spawnAgent/killAgent/killAllAgents/cleanupOrphans lifecycle fully functional
+- Exit handlers (SIGINT/SIGTERM/exit) registered for clean shutdown
+- Phase 01 (Native PTY Integration) is now COMPLETE
 
 ### Last Session
-- **Stopped at:** Completed 01-01-PLAN.md
-- **Timestamp:** 2026-04-15T18:49:22Z
+- **Stopped at:** Completed 01-02-PLAN.md
+- **Timestamp:** 2026-04-15T19:45:31Z
 
 ### Next Steps
-1. Execute Plan 02 (01-02-PLAN.md): PTY service layer and spawn lifecycle
-2. After Phase 1 complete, proceed to Phase 2 (Terminal Emulation)
+1. Phase 01 complete -- proceed to Phase 02 (Terminal Emulation)
+2. Plan Phase 02 if not already planned
 
 ### Context for Next Session
 If resuming after interruption:
-- Plan 01 complete: zig-pty built, Agent type extended
-- Plan 02 next: PTY service, spawn, cleanup lifecycle
-- Key files: native/zig-pty/, src/services/types.ts, src/services/db.ts
+- Phase 01 complete: zig-pty built, PTY service wired, spawn lifecycle operational
+- Key files: native/zig-pty/, src/services/pty.ts, src/contexts/SessionContext.tsx, src/index.tsx
 - Build: `cd native/zig-pty && zig build -Doptimize=ReleaseFast`
+- PTY service exports: spawnAgent, killAgent, killAllAgents, getAgentPty, cleanupOrphans
 
 ---
 *State tracking initialized: 2026-04-15*
-*Last updated: 2026-04-15T18:49:22Z*
+*Last updated: 2026-04-15T19:45:31Z*

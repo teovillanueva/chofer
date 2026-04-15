@@ -40,3 +40,4 @@ native/zig-pty/.zig-cache/
 # zig-ghostty-wrapper build artifacts
 native/zig-ghostty-wrapper/zig-out/
 native/zig-ghostty-wrapper/.zig-cache/
+native/zig-ghostty-wrapper/zig-pkg/

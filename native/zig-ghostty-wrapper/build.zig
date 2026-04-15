@@ -132,6 +132,13 @@ fn addSimdDeps(
         module.linkLibrary(highway_dep.artifact("highway"));
     }
 
+    if (b.lazyDependency("utfcpp", .{
+        .target = target,
+        .optimize = optimize,
+    })) |utfcpp_dep| {
+        module.linkLibrary(utfcpp_dep.artifact("utfcpp"));
+    }
+
     module.addIncludePath(ghostty_dep.path("src"));
 
     const flags: []const []const u8 = if (target.result.cpu.arch == .x86_64)
@@ -221,7 +228,7 @@ pub fn build(b: *std.Build) !void {
         .target = target,
         .optimize = optimize,
         .link_libc = true,
-        .link_libcpp = false,
+        .link_libcpp = simd_enabled,
     });
 
     ghostty_module.addOptions("terminal_options", terminal_options_mod);

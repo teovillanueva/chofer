@@ -98,7 +98,11 @@ Plans:
 4. Current git branch displays in the session/agent UI
 5. Multiple agents can be viewed in different tabs without rendering interference
 
-**Plans:** TBD
+**Plans:** 2 plans
+
+Plans:
+- [ ] 04-01-PLAN.md — Terminal rendering core (RGBA cache, cell renderer, TerminalView) wired into ContentArea
+- [ ] 04-02-PLAN.md — Activity indicators in tabs/sidebar, git context panel, toggle command
 
 ---
 
@@ -161,7 +165,7 @@ Plans:
 | 1. Native PTY Integration | 2/2 | Complete | 2026-04-15 |
 | 2. Terminal Emulation | 3/3 | Complete | 2026-04-15 |
 | 3. Context Layer Integration | 1/1 | Complete | 2026-04-15 |
-| 4. Terminal View Rendering | 0/0 | Not started | - |
+| 4. Terminal View Rendering | 0/2 | In Progress | - |
 | 5. Input Forwarding | 0/0 | Not started | - |
 | 6. Lifecycle Management | 0/0 | Not started | - |
 | 7. Terminal Resize | 0/0 | Not started | - |

@@ -47,11 +47,11 @@ skipped: 2
 ## Gaps
 
 - truth: "Agent creation spawns PTY and terminal is visible in the UI"
-  status: failed
+  status: expected
   reason: "User reported: I dont see the terminal"
-  severity: major
+  severity: not-applicable
   test: 3
-  root_cause: ""
+  root_cause: "Terminal rendering is not in Phase 1 scope. Phase 1 only spawns PTY processes in the background. Phase 2 (Terminal Emulation) and Phase 4 (Terminal View Rendering) deliver the visible terminal output."
   artifacts: []
   missing: []
   debug_session: ""

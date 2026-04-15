@@ -12,6 +12,7 @@ import {
   type AgentCommand,
 } from "../services";
 import { logger } from "../services/logger";
+import { terminalRegisterAgent, terminalUnregisterAgent } from "./TerminalContext";
 
 // Re-export types for convenience
 export type { Repository, Session, Agent, AgentCommand, AgentStatus } from "../services";
@@ -162,6 +163,8 @@ export function SessionProvider(props: ParentProps) {
 
       // Register onExit to update reactive state when CLI process exits
       pty.onExit(() => {
+        // Unregister terminal subscription (safe to call multiple times)
+        terminalUnregisterAgent(agent.id);
         setState(produce((s) => {
           for (const ses of s.sessions) {
             const a = ses.agents.find((a) => a.id === agent.id);
@@ -184,6 +187,9 @@ export function SessionProvider(props: ParentProps) {
           a.pid = pty.pid;
         }
       }));
+
+      // Register with TerminalContext for reactive updates (after emulator is created)
+      terminalRegisterAgent(agent.id);
     } catch (error) {
       // Spawn failed -- set status to "error" (no auto-retry)
       logger.error({ agentId: agent.id, error }, "PTY spawn failed");
@@ -200,7 +206,9 @@ export function SessionProvider(props: ParentProps) {
   };
 
   const removeAgent = (agentId: string) => {
-    // Kill PTY first (if running)
+    // Unregister terminal subscription FIRST (before emulator disposal)
+    terminalUnregisterAgent(agentId);
+    // Kill PTY (which disposes emulator)
     ptyService.killAgent(agentId);
 
     agentService.removeAgent(agentId);

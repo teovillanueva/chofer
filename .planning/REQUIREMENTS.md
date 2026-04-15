@@ -90,31 +90,40 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| PTY-01 | — | Pending |
-| PTY-02 | — | Pending |
-| PTY-03 | — | Pending |
-| PTY-04 | — | Pending |
-| TERM-01 | — | Pending |
-| TERM-02 | — | Pending |
-| TERM-03 | — | Pending |
-| INPT-01 | — | Pending |
-| INPT-02 | — | Pending |
-| INPT-03 | — | Pending |
-| LIFE-01 | — | Pending |
-| LIFE-02 | — | Pending |
-| LIFE-03 | — | Pending |
-| LIFE-04 | — | Pending |
-| RSIZ-01 | — | Pending |
-| RSIZ-02 | — | Pending |
-| ACTV-01 | — | Pending |
-| ACTV-02 | — | Pending |
-| GIT-01 | — | Pending |
+| PTY-01 | Phase 1 | Pending |
+| PTY-02 | Phase 1 | Pending |
+| PTY-03 | Phase 1 | Pending |
+| PTY-04 | Phase 1 | Pending |
+| TERM-01 | Phase 2 | Pending |
+| TERM-02 | Phase 2 | Pending |
+| TERM-03 | Phase 2 | Pending |
+| INPT-01 | Phase 5 | Pending |
+| INPT-02 | Phase 5 | Pending |
+| INPT-03 | Phase 5 | Pending |
+| LIFE-01 | Phase 6 | Pending |
+| LIFE-02 | Phase 6 | Pending |
+| LIFE-03 | Phase 6 | Pending |
+| LIFE-04 | Phase 1 | Pending |
+| RSIZ-01 | Phase 7 | Pending |
+| RSIZ-02 | Phase 7 | Pending |
+| ACTV-01 | Phase 4 | Pending |
+| ACTV-02 | Phase 4 | Pending |
+| GIT-01 | Phase 4 | Pending |
 
 **Coverage:**
 - v1 requirements: 19 total
-- Mapped to phases: 0
-- Unmapped: 19 ⚠️
+- Mapped to phases: 19 ✓
+- Unmapped: 0
+
+**Phase distribution:**
+- Phase 1 (Native PTY Integration): 5 requirements
+- Phase 2 (Terminal Emulation): 3 requirements
+- Phase 3 (Context Layer Integration): 0 requirements (enables coordination)
+- Phase 4 (Terminal View Rendering): 3 requirements
+- Phase 5 (Input Forwarding): 3 requirements
+- Phase 6 (Lifecycle Management): 3 requirements
+- Phase 7 (Terminal Resize): 2 requirements
 
 ---
 *Requirements defined: 2026-04-15*
-*Last updated: 2026-04-15 after initial definition*
+*Last updated: 2026-04-15 after roadmap creation*

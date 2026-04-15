@@ -16,9 +16,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Terminal Rendering
 
-- [ ] **TERM-01**: User can see live agent terminal output with colors and ANSI formatting
-- [ ] **TERM-02**: Terminal rendering uses dirty-row updates (only changed rows re-render)
-- [ ] **TERM-03**: User can scroll up through agent's terminal history (scrollback buffer)
+- [x] **TERM-01**: User can see live agent terminal output with colors and ANSI formatting
+- [x] **TERM-02**: Terminal rendering uses dirty-row updates (only changed rows re-render)
+- [x] **TERM-03**: User can scroll up through agent's terminal history (scrollback buffer)
 
 ### Input
 
@@ -94,9 +94,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PTY-02 | Phase 1 | Complete |
 | PTY-03 | Phase 1 | Complete |
 | PTY-04 | Phase 1 | Complete |
-| TERM-01 | Phase 2 | Pending |
-| TERM-02 | Phase 2 | Pending |
-| TERM-03 | Phase 2 | Pending |
+| TERM-01 | Phase 2 | Complete |
+| TERM-02 | Phase 2 | Complete |
+| TERM-03 | Phase 2 | Complete |
 | INPT-01 | Phase 5 | Pending |
 | INPT-02 | Phase 5 | Pending |
 | INPT-03 | Phase 5 | Pending |

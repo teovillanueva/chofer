@@ -1,13 +1,13 @@
 # Project State: Chofer
 
 **Last Updated:** 2026-04-15
-**Status:** Planning
+**Status:** In Progress
 
 ## Project Reference
 
 **Core Value:** Developers can spawn, monitor, and interact with multiple AI coding agents across repos from a single organized TUI
 
-**Current Focus:** Phase 1 - Native PTY Integration (pending planning)
+**Current Focus:** Phase 1 - Native PTY Integration (Plan 01 complete, Plan 02 next)
 
 **Key Context:**
 - Terminal multiplexer for AI agents (claude, codex) running in embedded PTYs
@@ -18,14 +18,14 @@
 
 ## Current Position
 
-**Phase:** Not started
-**Plan:** None
-**Task:** None
-**Status:** Awaiting `/gsd:plan-phase 1`
+**Phase:** 01-native-pty-integration
+**Plan:** 1 of 2 complete
+**Task:** All tasks complete for Plan 01
+**Status:** Ready for Plan 02
 
 **Progress:**
 ```
-[░░░░░░░░░░░░░░░░░░░░] 0% (0/7 phases complete)
+[██░░░░░░░░░░░░░░░░░░] 0% (0/7 phases complete)
 ```
 
 ## Performance Metrics
@@ -33,21 +33,25 @@
 **Phases:**
 - Total: 7
 - Complete: 0
-- In progress: 0
-- Remaining: 7
+- In progress: 1
+- Remaining: 6
 
 **Requirements:**
 - Total v1: 19
 - Complete: 0
-- In progress: 0
-- Remaining: 19
+- In progress: 5
+- Remaining: 14
 
 **Plans:**
-- Total: 0 (phases not yet planned)
-- Complete: 0
+- Total: 2 (Phase 1)
+- Complete: 1
 - Failed: 0
 
-**Velocity:** N/A (no completed phases)
+| Phase | Plan | Duration | Tasks | Files |
+|-------|------|----------|-------|-------|
+| 01    | 01   | 25min    | 2     | 31    |
+
+**Velocity:** 25min per plan (1 sample)
 
 ## Accumulated Context
 
@@ -59,16 +63,19 @@
 | 2026-04-15 | Bottom-up phase order (native → service → context → UI) | Dependencies require foundation before higher layers | 7-phase structure |
 | 2026-04-15 | AsyncDisposableStack pattern for cleanup | Prevents FD leaks and zombie processes (openmux lesson) | Built into Phase 1 from start |
 | 2026-04-15 | Kill agents on exit (v1), defer background persistence to v2 | Simplifies lifecycle, reduces complexity | LIFE-04 in Phase 1 |
+| 2026-04-15 | Created sync.zig wrapping pthreads for Zig 0.16 | std.Thread.Mutex/Condition/sleep removed in Zig 0.16; Io-based API too invasive | All native sync uses sync.zig |
+| 2026-04-15 | Used std.mem.zeroes for pthread init | PTHREAD_MUTEX_INITIALIZER macro not translatable by Zig cImport | Portable POSIX-compliant |
 
 ### Active TODOs
 
-- [ ] Plan Phase 1 (Native PTY Integration) - 5 requirements
-- [ ] Extract zig-pty and libghostty-vt from openmux reference
-- [ ] Set up Zig build toolchain for native libraries
+- [x] Extract zig-pty from openmux reference
+- [x] Set up Zig build toolchain for native libraries
+- [x] Extend Agent type and DB schema for PTY tracking
+- [ ] Execute Plan 02: PTY service layer and spawn lifecycle
 
 ### Known Blockers
 
-None currently. Research complete, roadmap approved.
+None currently.
 
 ### Research Insights
 
@@ -79,29 +86,31 @@ None currently. Research complete, roadmap approved.
 - All pitfalls have proven mitigation patterns in openmux
 
 **Risk areas:**
-- Native library extraction complexity (Medium risk, mitigate with extra Phase 1 time)
+- Native library extraction complexity (Medium risk -- RESOLVED in Plan 01)
 - Scrollback archiving strategy (Low risk, defer to v2 if needed)
 
 ## Session Continuity
 
 ### What Just Happened
-- Roadmap created with 7 phases (standard granularity)
-- All 19 v1 requirements mapped to phases (100% coverage)
-- Success criteria derived using goal-backward thinking (2-5 observable behaviors per phase)
-- STATE.md initialized for project memory
+- Plan 01 executed: zig-pty native library extracted and built, Agent type extended
+- sync.zig created to handle Zig 0.16 breaking changes (2 auto-fixed deviations)
+- libzig_pty.dylib built successfully via zig build -Doptimize=ReleaseFast
+
+### Last Session
+- **Stopped at:** Completed 01-01-PLAN.md
+- **Timestamp:** 2026-04-15T18:49:22Z
 
 ### Next Steps
-1. Run `/gsd:plan-phase 1` to decompose Phase 1 into executable plans
-2. Phase 1 will create plans for: zig-pty extraction, PTY service layer, spawn/cleanup lifecycle
-3. After Phase 1 complete, proceed to Phase 2 (Terminal Emulation)
+1. Execute Plan 02 (01-02-PLAN.md): PTY service layer and spawn lifecycle
+2. After Phase 1 complete, proceed to Phase 2 (Terminal Emulation)
 
 ### Context for Next Session
 If resuming after interruption:
-- Roadmap structure: 7 phases, bottom-up dependency order
-- Current milestone: Phase 1 (Native PTY Integration)
-- Phase 1 scope: PTY-01, PTY-02, PTY-03, PTY-04, LIFE-04 (5 requirements)
-- Reference code: `/Users/teovillanueva/chofer/references/openmux/native/zig-pty/`
-- Success criteria: Agents spawn automatically, session IDs persist, clean exit, no FD leaks
+- Plan 01 complete: zig-pty built, Agent type extended
+- Plan 02 next: PTY service, spawn, cleanup lifecycle
+- Key files: native/zig-pty/, src/services/types.ts, src/services/db.ts
+- Build: `cd native/zig-pty && zig build -Doptimize=ReleaseFast`
 
 ---
 *State tracking initialized: 2026-04-15*
+*Last updated: 2026-04-15T18:49:22Z*

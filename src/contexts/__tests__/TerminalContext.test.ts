@@ -40,6 +40,7 @@ describe('TerminalContext', () => {
   describe('scroll persistence', () => {
     test('scroll state persists across register/access cycles', () => {
       const mock = createMockEmulator();
+      mock.setScrollbackLength(100);
       mockEmulators.set('agent-1', mock);
       manager.registerAgent('agent-1');
 
@@ -67,13 +68,16 @@ describe('TerminalContext', () => {
 
     test('scrollToBottom resets offset and sets isAtBottom', () => {
       const mock = createMockEmulator();
+      mock.setScrollbackLength(100);
       mockEmulators.set('agent-1', mock);
       manager.registerAgent('agent-1');
 
-      // Set offset to 5 first (will clamp to 0 since scrollbackLength=0,
-      // but let's use scrollBy which also clamps)
-      // We need scrollback for this to be meaningful, but the important
-      // thing is scrollToBottom behavior
+      // Set offset to 5 first (scrollback is 100, so it won't clamp)
+      manager.setScrollOffset('agent-1', 5);
+      expect(manager.getScrollState('agent-1').viewportOffset).toBe(5);
+      expect(manager.getScrollState('agent-1').isAtBottom).toBe(false);
+
+      // Now scroll to bottom
       manager.scrollToBottom('agent-1');
 
       const scroll = manager.getScrollState('agent-1');

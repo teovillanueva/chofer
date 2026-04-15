@@ -12,6 +12,8 @@ export interface MockEmulator extends ITerminalEmulator {
   triggerUpdate(): void;
   /** Get the number of registered onUpdate listeners (for leak detection) */
   listenerCount(): number;
+  /** Set the scrollback length for testing scroll behavior */
+  setScrollbackLength(length: number): void;
 }
 
 export function createMockEmulator(cols = 80, rows = 24): MockEmulator {
@@ -116,6 +118,10 @@ export function createMockEmulator(cols = 80, rows = 24): MockEmulator {
 
     listenerCount(): number {
       return updateCallbacks.length;
+    },
+
+    setScrollbackLength(length: number): void {
+      scrollbackLength = length;
     },
   };
 }

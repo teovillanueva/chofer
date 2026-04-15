@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 02-01-PLAN.md
-last_updated: "2026-04-15T20:56:43.040Z"
+stopped_at: Completed 02-02-PLAN.md
+last_updated: "2026-04-15T21:11:21.244Z"
 progress:
   total_phases: 7
   completed_phases: 1
   total_plans: 5
-  completed_plans: 3
+  completed_plans: 4
 ---
 
 # Project State: Chofer
@@ -21,7 +21,7 @@ progress:
 
 **Core Value:** Developers can spawn, monitor, and interact with multiple AI coding agents across repos from a single organized TUI
 
-**Current Focus:** Phase 2 - Terminal Emulation (Plan 1 of 3 complete)
+**Current Focus:** Phase 2 - Terminal Emulation (Plan 2 of 3 complete)
 
 **Key Context:**
 - Terminal multiplexer for AI agents (claude, codex) running in embedded PTYs
@@ -33,13 +33,13 @@ progress:
 ## Current Position
 
 **Phase:** 02-terminal-emulation
-**Plan:** 1 of 3 complete
-**Task:** All tasks complete for Plan 01
+**Plan:** 2 of 3 complete
+**Task:** All tasks complete for Plan 02
 **Status:** Executing Phase 02
 
 **Progress:**
 ```
-[███░░░░░░░░░░░░░░░░░] 14% (1/7 phases complete)
+[████████░░] 80% (4/5 plans complete)
 ```
 
 ## Performance Metrics
@@ -57,8 +57,8 @@ progress:
 - Remaining: 14
 
 **Plans:**
-- Total: 3 (Phase 1: 2, Phase 2: 1)
-- Complete: 3
+- Total: 5 (Phase 1: 2, Phase 2: 3)
+- Complete: 4
 - Failed: 0
 
 | Phase | Plan | Duration | Tasks | Files |
@@ -66,8 +66,9 @@ progress:
 | 01    | 01   | 25min    | 2     | 31    |
 | 01    | 02   | 28min    | 2     | 5     |
 | 02    | 01   | 9min     | 2     | 26    |
+| 02    | 02   | 10min    | 3     | 14    |
 
-**Velocity:** 21min per plan (3 samples)
+**Velocity:** 18min per plan (4 samples)
 
 ## Accumulated Context
 
@@ -88,6 +89,9 @@ progress:
 | 2026-04-15 | Pin Ghostty to commit 79a470d (openmux-compatible) | Current HEAD requires Zig 0.15.2 exact minor match | Stable build baseline for Phase 2 |
 | 2026-04-15 | Use Zig 0.15.2 for zig-ghostty-wrapper builds | Ghostty enforces minor==15 version check | Multi-Zig-version build system |
 | 2026-04-15 | Include key_event.zig and key_encode.zig in wrapper | main.zig imports them for complete export table | Avoids future Phase 5 re-extraction |
+| 2026-04-15 | Simplified ITerminalEmulator to v1 subset (12 methods) | Skip search/kitty/title for v1, add later | Clean interface for Phase 3 consumers |
+| 2026-04-15 | Zero-allocation cell pool for viewport reads | Reuse GhosttyCell objects, avoid GC pressure | High-frequency terminal output performance |
+| 2026-04-15 | Default color resolution when native reports (0,0,0) | Matches openmux pattern, correct for unset colors | Consistent cell rendering |
 
 ### Active TODOs
 
@@ -97,7 +101,7 @@ progress:
 - [x] Execute Plan 02: PTY service layer and spawn lifecycle
 - [x] Begin Phase 02: Terminal Emulation
 - [x] Build libghostty-vt.dylib from Ghostty source
-- [ ] Execute Plan 02: TypeScript emulator layer (FFI bindings)
+- [x] Execute Plan 02: TypeScript emulator layer (FFI bindings)
 - [ ] Execute Plan 03: Integration testing
 
 ### Known Blockers
@@ -119,29 +123,31 @@ None currently.
 ## Session Continuity
 
 ### What Just Happened
-- Plan 02-01 executed: libghostty-vt.dylib built from Ghostty VT parser
-- Ghostty git submodule added at vendor/ghostty/ (commit 79a470d)
-- Complete zig-ghostty-wrapper source tree extracted (15 Zig files, 1 C header)
-- Library exports 62 ghostty_* symbols for terminal lifecycle, render, scrollback, modes
-- Discovered Zig 0.16/0.15 version incompatibility -- resolved with multi-version approach
+- Plan 02-02 executed: TypeScript emulator layer wrapping libghostty-vt via Bun FFI
+- Created src/terminal/ module with 11 production files and 3 test files
+- ChoferEmulator implements ITerminalEmulator v1 with dirty-row tracking, scrollback cache, OSC stripping
+- 28 tests pass: cell conversion, dirty state, emulator integration
+- All code type-checks cleanly
 
 ### Last Session
-- **Stopped at:** Completed 02-01-PLAN.md
-- **Timestamp:** 2026-04-15T20:53:23Z
+- **Stopped at:** Completed 02-02-PLAN.md
+- **Timestamp:** 2026-04-15T21:08:18Z
 
 ### Next Steps
-1. Execute Phase 02 Plan 02: TypeScript emulator layer (FFI bindings to libghostty-vt)
-2. Execute Phase 02 Plan 03: Integration testing
+1. Execute Phase 02 Plan 03: Integration testing
+2. Begin Phase 03: Terminal context wiring
 
 ### Context for Next Session
 If resuming after interruption:
 - Phase 01 complete: zig-pty built with Zig 0.16, PTY service wired
-- Phase 02 Plan 01 complete: libghostty-vt built with Zig 0.15
-- Key files: native/zig-ghostty-wrapper/, vendor/ghostty/, native/zig-ghostty-wrapper/include/zig-ghostty-wrapper/terminal.h
+- Phase 02 Plans 01-02 complete: libghostty-vt built, TypeScript emulator layer operational
+- Key files: src/terminal/ (11 production files), native/zig-ghostty-wrapper/
+- Entry point: `createEmulator(cols, rows)` from `src/terminal/index.ts`
+- Interface: `ITerminalEmulator` in `src/terminal/emulator-interface.ts`
 - Build ghostty-vt: `cd native/zig-ghostty-wrapper && /opt/homebrew/opt/zig@0.15/bin/zig build -Doptimize=ReleaseFast`
 - Build zig-pty: `cd native/zig-pty && zig build -Doptimize=ReleaseFast`
-- CRITICAL: zig-ghostty-wrapper requires Zig 0.15 (/opt/homebrew/opt/zig@0.15/bin/zig), NOT system Zig 0.16
+- Run tests: `bun test src/terminal/`
 
 ---
 *State tracking initialized: 2026-04-15*
-*Last updated: 2026-04-15T20:53:23Z*
+*Last updated: 2026-04-15T21:08:18Z*

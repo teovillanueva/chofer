@@ -55,7 +55,7 @@ Plans:
 3. User can scroll up through agent terminal history beyond visible viewport
 4. Terminal correctly handles alternate screen (vim, less) and restores to normal screen on exit
 
-**Plans:** 3 plans
+**Plans:** 2/3 plans executed
 
 Plans:
 - [ ] 02-01-PLAN.md — Extract and build native libghostty-vt library with Ghostty submodule
@@ -156,7 +156,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Native PTY Integration | 2/2 | Complete | 2026-04-15 |
-| 2. Terminal Emulation | 0/3 | In progress | - |
+| 2. Terminal Emulation | 2/3 | In Progress|  |
 | 3. Context Layer Integration | 0/0 | Not started | - |
 | 4. Terminal View Rendering | 0/0 | Not started | - |
 | 5. Input Forwarding | 0/0 | Not started | - |

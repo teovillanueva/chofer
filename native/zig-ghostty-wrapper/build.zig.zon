@@ -1,0 +1,17 @@
+.{
+    .name = .zig_ghostty_wrapper,
+    .version = "0.1.0",
+    .fingerprint = 0xfa546bd946a249b7,
+    .paths = .{""},
+    .dependencies = .{
+        .ghostty = .{ .path = "../../vendor/ghostty" },
+        .wuffs = .{ .path = "../../vendor/ghostty/pkg/wuffs" },
+        .oniguruma = .{ .path = "../../vendor/ghostty/pkg/oniguruma" },
+        .simdutf = .{ .path = "../../vendor/ghostty/pkg/simdutf" },
+        .highway = .{ .path = "../../vendor/ghostty/pkg/highway" },
+        .uucode = .{
+            .url = "https://deps.files.ghostty.org/uucode-31655fba3c638229989cc524363ef5e3c7b580c1.tar.gz",
+            .hash = "uucode-0.1.0-ZZjBPicPTQDlG6OClzn2bPu7ICkkkyWrTB6aRsBr-A1E",
+        },
+    },
+}

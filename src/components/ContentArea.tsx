@@ -2,7 +2,10 @@ import { createSignal, Show } from "solid-js";
 import { useSession } from "../contexts/SessionContext";
 import { TabBar } from "./TabBar";
 import { TerminalView } from "./TerminalView";
+import { GitPanel } from "./GitPanel";
 import type { BoxRenderable } from "@opentui/core";
+
+const GIT_PANEL_WIDTH = 30;
 
 export function ContentArea() {
   const session = useSession();
@@ -13,6 +16,16 @@ export function ContentArea() {
     setContentWidth(this.width);
     setContentHeight(this.height);
   }
+
+  // Terminal view width: subtract git panel width when visible
+  const terminalWidth = () => {
+    const total = contentWidth();
+    if (session.state.gitPanelVisible) {
+      // Panel width + its border takes GIT_PANEL_WIDTH columns
+      return Math.max(1, total - GIT_PANEL_WIDTH);
+    }
+    return total;
+  };
 
   return (
     <box
@@ -43,13 +56,19 @@ export function ContentArea() {
         }
       >
         {(agent) => (
-          <box flexGrow={1} onSizeChange={handleSizeChange}>
+          <box flexDirection="row" flexGrow={1} onSizeChange={handleSizeChange}>
+            {/* Terminal view (fills available space) */}
             <Show when={contentWidth() > 0 && contentHeight() > 0}>
               <TerminalView
                 agentId={agent().id}
-                width={contentWidth()}
+                width={terminalWidth()}
                 height={contentHeight()}
               />
+            </Show>
+
+            {/* Git panel (right side, conditionally shown) */}
+            <Show when={session.state.gitPanelVisible && session.activeSession}>
+              <GitPanel sessionPath={session.activeSession!.path} />
             </Show>
           </box>
         )}

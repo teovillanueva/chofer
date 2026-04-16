@@ -24,6 +24,7 @@ interface SessionState {
   sessions: Session[];
   activeSessionId: string | null;
   sidebarVisible: boolean;
+  gitPanelVisible: boolean;
   busy: BusyState;
 }
 
@@ -42,6 +43,7 @@ interface SessionContextValue {
   removeAgent: (agentId: string) => void;
   setActiveAgent: (agentId: string) => void;
   toggleSidebar: () => void;
+  toggleGitPanel: () => void;
   sessionsForRepo: (repoId: string) => Session[];
 }
 
@@ -55,6 +57,7 @@ export function SessionProvider(props: ParentProps) {
     sessions: persisted.sessions,
     activeSessionId: null,
     sidebarVisible: persisted.sidebarVisible,
+    gitPanelVisible: false,
     busy: { busy: false, message: "" },
   });
 
@@ -241,6 +244,10 @@ export function SessionProvider(props: ParentProps) {
     });
   };
 
+  const toggleGitPanel = () => {
+    setState("gitPanelVisible", (v) => !v);
+  };
+
   const sessionsForRepo = (repoId: string): Session[] =>
     state.sessions.filter((s) => s.repositoryId === repoId);
 
@@ -269,6 +276,7 @@ export function SessionProvider(props: ParentProps) {
     removeAgent,
     setActiveAgent,
     toggleSidebar,
+    toggleGitPanel,
     sessionsForRepo,
   };
 

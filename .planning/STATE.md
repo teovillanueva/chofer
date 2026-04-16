@@ -2,27 +2,27 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: planning
-stopped_at: Phase 5 context gathered
-last_updated: "2026-04-16T01:30:52.801Z"
+status: executing
+stopped_at: "Completed 05-01-PLAN.md"
+last_updated: "2026-04-16T02:05:00Z"
 progress:
   total_phases: 7
   completed_phases: 4
-  total_plans: 8
-  completed_plans: 8
-  percent: 80
+  total_plans: 10
+  completed_plans: 9
+  percent: 90
 ---
 
 # Project State: Chofer
 
-**Last Updated:** 2026-04-15
-**Status:** Ready to plan
+**Last Updated:** 2026-04-16
+**Status:** Executing Phase 05
 
 ## Project Reference
 
 **Core Value:** Developers can spawn, monitor, and interact with multiple AI coding agents across repos from a single organized TUI
 
-**Current Focus:** Phase 4 - Terminal View Rendering (2 of 2 plans done)
+**Current Focus:** Phase 5 - Input Forwarding (1 of 2 plans done)
 
 **Key Context:**
 - Terminal multiplexer for AI agents (claude, codex) running in embedded PTYs
@@ -33,22 +33,22 @@ progress:
 
 ## Current Position
 
-**Phase:** 04-terminal-view-rendering
-**Plan:** 2 of 2 complete
-**Task:** All tasks complete for Plan 02
-**Status:** Phase 04 Complete
+**Phase:** 05-input-forwarding
+**Plan:** 1 of 2 complete
+**Task:** All tasks complete for Plan 01
+**Status:** Plan 05-01 Complete
 
 **Progress:**
-[████████░░] 80%
-[████████░░] 80% (8/10 plans complete)
+[█████████░] 90%
+[█████████░] 90% (9/10 plans complete)
 
 ## Performance Metrics
 
 **Phases:**
 - Total: 7
 - Complete: 4
-- In progress: 0
-- Remaining: 3
+- In progress: 1
+- Remaining: 2
 
 **Requirements:**
 - Total v1: 19
@@ -57,8 +57,8 @@ progress:
 - Remaining: 8
 
 **Plans:**
-- Total: 8 (Phase 1: 2, Phase 2: 3, Phase 3: 1, Phase 4: 2)
-- Complete: 8
+- Total: 10 (Phase 1: 2, Phase 2: 3, Phase 3: 1, Phase 4: 2, Phase 5: 2)
+- Complete: 9
 - Failed: 0
 
 | Phase | Plan | Duration | Tasks | Files |
@@ -72,8 +72,9 @@ progress:
 | 04    | 01   | 7min     | 2     | 6     |
 
 | 04    | 02   | 4min     | 2     | 10    |
+| 05    | 01   | 5min     | 2     | 10    |
 
-**Velocity:** 11min per plan (8 samples)
+**Velocity:** 10min per plan (9 samples)
 
 ## Accumulated Context
 
@@ -112,6 +113,8 @@ progress:
 - [Phase 04]: v1 activity heuristic: active/idle/none states; needs-input deferred to future version
 - [Phase 04]: Git panel polling with skip-if-running guard prevents overlapping git commands
 - [Phase 04]: Activity dots use TerminalContext version vs last-seen-version for unread detection
+- [Phase 05]: Replaced errore dependency with try/catch for native encoder fallback (simpler, no external dependency)
+- [Phase 05]: Dual-path key encoding: native Ghostty FFI encoder tried first, TypeScript fallback when unavailable
 
 ### Active TODOs
 
@@ -144,33 +147,31 @@ None currently.
 ## Session Continuity
 
 ### What Just Happened
-- Plan 04-02 executed: Activity indicators and git panel
-- Created src/services/git-context.ts with parsing and async git context fetching
-- Created src/components/GitPanel.tsx (toggleable, 30 columns, auto-polls every 5s)
-- Created src/lib/activity.ts with shared activity state logic
-- Modified TabBar with per-agent activity dots (active/idle/none states)
-- Modified Sidebar with session-level aggregated activity dots
-- Wired GitPanel into ContentArea alongside TerminalView
-- Added toggle-git-panel command (Ctrl+G) to definitions.ts
-- 14 unit tests pass for git context parsing
+- Plan 05-01 executed: Key encoding infrastructure
+- Created src/terminal/key-encoder-types.ts with KeyEncoderOptions and KeyboardEvent interfaces
+- Created src/terminal/key-encoder-fallback.ts with conservative TypeScript fallback encoder
+- Created src/terminal/key-encoder-native.ts with native Ghostty FFI encoder
+- Created src/terminal/key-encoder.ts adapter with encodeKeyForEmulator() entry point
+- Extended ITerminalEmulator with getKittyKeyboardFlags() and getMode()
+- Added 13 key encoding FFI symbol declarations to ffi.ts
+- 34 unit tests pass for fallback encoder
 
 ### Last Session
-- **Stopped at:** Phase 5 context gathered
-- **Timestamp:** 2026-04-16T00:28:52Z
+- **Stopped at:** Completed 05-01-PLAN.md
+- **Timestamp:** 2026-04-16T02:05:00Z
 
 ### Next Steps
-1. Begin Phase 05: Input Forwarding (keyboard input -> PTY stdin)
+1. Execute Plan 05-02: Focus mode, input forwarding, paste handling, visual feedback
 2. Continue to Phase 06: Lifecycle Management
 
 ### Context for Next Session
 If resuming after interruption:
 - Phase 01-04 complete: zig-pty, libghostty-vt, PTY service, emulator layer, TerminalContext, rendering, activity, git panel
-- Phase 04 complete: Terminal rendering pipeline, activity indicators, git panel all operational
-- Key new files: src/services/git-context.ts, src/components/GitPanel.tsx, src/lib/activity.ts
-- Activity tracking: TabBar tracks per-agent version vs last-seen-version, Sidebar aggregates with priority
-- Git panel: right-side 30 columns, auto-polls every 5s, toggleable via Ctrl+G
-- SessionContext now has gitPanelVisible state and toggleGitPanel
-- Run tests: `bun test src/services/__tests__/ src/lib/__tests__/`
+- Phase 05 Plan 01 complete: Key encoding infrastructure (encodeKeyForEmulator, dual-path native + fallback)
+- Key new files: src/terminal/key-encoder.ts, key-encoder-types.ts, key-encoder-fallback.ts, key-encoder-native.ts
+- encodeKeyForEmulator() is the main entry point Plan 02 will use in the keyboard handler
+- ITerminalEmulator now has getKittyKeyboardFlags() and getMode() for mode-aware encoding
+- Run tests: `bun test src/terminal/__tests__/key-encoder-fallback.test.ts`
 
 ---
 *State tracking initialized: 2026-04-15*

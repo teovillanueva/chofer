@@ -57,6 +57,12 @@ export interface ITerminalEmulator {
   /** Get cursor key mode (DECCKM - DEC mode 1). */
   getCursorKeyMode(): 'normal' | 'application';
 
+  /** Get kitty keyboard protocol flags (mode 2048 stack). */
+  getKittyKeyboardFlags(): number;
+
+  /** Query a specific DEC private mode (e.g., 2004 for bracketed paste). */
+  getMode(mode: number): boolean;
+
   /** Subscribe to terminal state updates (fires after write completes). */
   onUpdate(callback: () => void): () => void;
 

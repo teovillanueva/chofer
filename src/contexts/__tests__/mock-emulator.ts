@@ -95,6 +95,14 @@ export function createMockEmulator(cols = 80, rows = 24): MockEmulator {
       return 'normal';
     },
 
+    getKittyKeyboardFlags(): number {
+      return 0;
+    },
+
+    getMode(_mode: number): boolean {
+      return false;
+    },
+
     onUpdate(callback: () => void): () => void {
       updateCallbacks.push(callback);
       return () => {

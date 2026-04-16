@@ -255,6 +255,18 @@ export class ChoferEmulator implements ITerminalEmulator {
     return this.terminal.getCursorKeyMode();
   }
 
+  /** Get kitty keyboard protocol flags (mode 2048 stack). */
+  getKittyKeyboardFlags(): number {
+    if (this._disposed) return 0;
+    return this.terminal.getKittyKeyboardFlags();
+  }
+
+  /** Query a specific DEC private mode (e.g., 2004 for bracketed paste). */
+  getMode(mode: number): boolean {
+    if (this._disposed) return false;
+    return this.terminal.getMode(mode);
+  }
+
   /** Subscribe to terminal updates. Returns unsubscribe function. */
   onUpdate(callback: () => void): () => void {
     this.updateCallbacks.add(callback);

@@ -170,6 +170,12 @@ export class GhosttyVtTerminal {
     return ghostty.symbols.ghostty_terminal_get_mode(this.handle, mode, isAnsi);
   }
 
+  /** Get kitty keyboard protocol flags (mode 2048 stack). */
+  getKittyKeyboardFlags(): number {
+    if (this._disposed) return 0;
+    return ghostty.symbols.ghostty_terminal_get_kitty_keyboard_flags(this.handle);
+  }
+
   /** Get cursor key mode (DECCKM - DEC mode 1). */
   getCursorKeyMode(): 'normal' | 'application' {
     if (this._disposed) return 'normal';

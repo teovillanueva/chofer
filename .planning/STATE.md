@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 04-01-PLAN.md
-last_updated: "2026-04-16T00:21:43Z"
+stopped_at: Completed 04-02-PLAN.md
+last_updated: "2026-04-16T00:28:52Z"
 progress:
   total_phases: 7
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 8
-  completed_plans: 7
-  percent: 70
+  completed_plans: 8
+  percent: 80
 ---
 
 # Project State: Chofer
@@ -22,7 +22,7 @@ progress:
 
 **Core Value:** Developers can spawn, monitor, and interact with multiple AI coding agents across repos from a single organized TUI
 
-**Current Focus:** Phase 3 - Context Layer Integration (1 of 1 plans done)
+**Current Focus:** Phase 4 - Terminal View Rendering (2 of 2 plans done)
 
 **Key Context:**
 - Terminal multiplexer for AI agents (claude, codex) running in embedded PTYs
@@ -34,31 +34,31 @@ progress:
 ## Current Position
 
 **Phase:** 04-terminal-view-rendering
-**Plan:** 1 of 2 complete
-**Task:** All tasks complete for Plan 01
-**Status:** Plan 04-01 Complete
+**Plan:** 2 of 2 complete
+**Task:** All tasks complete for Plan 02
+**Status:** Phase 04 Complete
 
 **Progress:**
-[███████░░░] 70%
-[███████░░░] 70% (7/10 plans complete)
+[████████░░] 80%
+[████████░░] 80% (8/10 plans complete)
 
 ## Performance Metrics
 
 **Phases:**
 - Total: 7
-- Complete: 3
-- In progress: 1
+- Complete: 4
+- In progress: 0
 - Remaining: 3
 
 **Requirements:**
 - Total v1: 19
-- Complete: 8
+- Complete: 11
 - In progress: 0
-- Remaining: 11
+- Remaining: 8
 
 **Plans:**
 - Total: 8 (Phase 1: 2, Phase 2: 3, Phase 3: 1, Phase 4: 2)
-- Complete: 7
+- Complete: 8
 - Failed: 0
 
 | Phase | Plan | Duration | Tasks | Files |
@@ -71,8 +71,9 @@ progress:
 | 03    | 01   | 6min     | 3     | 6     |
 | 04    | 01   | 7min     | 2     | 6     |
 
-**Velocity:** 12min per plan (7 samples)
-| Phase 04 P01 | 7min | 2 tasks | 6 files |
+| 04    | 02   | 4min     | 2     | 10    |
+
+**Velocity:** 11min per plan (8 samples)
 
 ## Accumulated Context
 
@@ -107,6 +108,10 @@ progress:
 - [Phase 04]: Block cursor as reverse video (swap fg/bg, bg=WHITE) matching openmux pattern
 - [Phase 04]: Row cache for instant tab switching; filled on full updates, reused on incremental
 - [Phase 04]: onSizeChange callback with BoxRenderable `this` binding for dimension tracking
+- [Phase 04]: Shared activity state helper in src/lib/activity.ts for TabBar and Sidebar
+- [Phase 04]: v1 activity heuristic: active/idle/none states; needs-input deferred to future version
+- [Phase 04]: Git panel polling with skip-if-running guard prevents overlapping git commands
+- [Phase 04]: Activity dots use TerminalContext version vs last-seen-version for unread detection
 
 ### Active TODOs
 
@@ -139,31 +144,34 @@ None currently.
 ## Session Continuity
 
 ### What Just Happened
-- Plan 04-01 executed: Terminal view rendering pipeline
-- Created src/lib/rgba-cache.ts with RGBA color caching for zero-allocation rendering
-- Created src/lib/cell-renderer.ts with renderRow handling all cell attributes and cursor
-- Created src/components/TerminalView.tsx using renderAfter buffer writing pattern
-- Modified src/components/ContentArea.tsx to wire TerminalView for active agent
-- 15 unit tests pass covering all cell rendering scenarios
+- Plan 04-02 executed: Activity indicators and git panel
+- Created src/services/git-context.ts with parsing and async git context fetching
+- Created src/components/GitPanel.tsx (toggleable, 30 columns, auto-polls every 5s)
+- Created src/lib/activity.ts with shared activity state logic
+- Modified TabBar with per-agent activity dots (active/idle/none states)
+- Modified Sidebar with session-level aggregated activity dots
+- Wired GitPanel into ContentArea alongside TerminalView
+- Added toggle-git-panel command (Ctrl+G) to definitions.ts
+- 14 unit tests pass for git context parsing
 
 ### Last Session
-- **Stopped at:** Completed 04-01-PLAN.md
-- **Timestamp:** 2026-04-16T00:21:43Z
+- **Stopped at:** Completed 04-02-PLAN.md
+- **Timestamp:** 2026-04-16T00:28:52Z
 
 ### Next Steps
-1. Execute Phase 04 Plan 02 (activity indicators, git panel, or remaining Phase 4 work)
-2. Continue to Phase 05: Input Forwarding
+1. Begin Phase 05: Input Forwarding (keyboard input -> PTY stdin)
+2. Continue to Phase 06: Lifecycle Management
 
 ### Context for Next Session
 If resuming after interruption:
-- Phase 01-03 complete: zig-pty, libghostty-vt, PTY service, emulator layer, TerminalContext
-- Phase 04 Plan 01 complete: Terminal rendering pipeline operational
-- Key new files: src/lib/rgba-cache.ts, src/lib/cell-renderer.ts, src/components/TerminalView.tsx
-- TerminalView uses renderAfter pattern: createEffect on version signal -> requestRender -> renderAfter callback writes cells to buffer
-- Row cache pattern: full updates fill cache, incremental updates only touch dirty rows
-- ContentArea renders TerminalView when activeAgent exists, dimensions tracked via onSizeChange
-- Run tests: `bun test src/lib/__tests__/`
+- Phase 01-04 complete: zig-pty, libghostty-vt, PTY service, emulator layer, TerminalContext, rendering, activity, git panel
+- Phase 04 complete: Terminal rendering pipeline, activity indicators, git panel all operational
+- Key new files: src/services/git-context.ts, src/components/GitPanel.tsx, src/lib/activity.ts
+- Activity tracking: TabBar tracks per-agent version vs last-seen-version, Sidebar aggregates with priority
+- Git panel: right-side 30 columns, auto-polls every 5s, toggleable via Ctrl+G
+- SessionContext now has gitPanelVisible state and toggleGitPanel
+- Run tests: `bun test src/services/__tests__/ src/lib/__tests__/`
 
 ---
 *State tracking initialized: 2026-04-15*
-*Last updated: 2026-04-15T21:57:35Z*
+*Last updated: 2026-04-16T00:28:52Z*

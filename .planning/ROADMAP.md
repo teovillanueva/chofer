@@ -13,7 +13,7 @@ This roadmap delivers PTY-based AI agent execution with terminal rendering in a 
 - [x] **Phase 1: Native PTY Integration** - Spawn agent processes with PTY, read/write I/O, cleanup
 - [x] **Phase 2: Terminal Emulation** - Parse VT sequences, maintain screen buffer, scrollback
 - [x] **Phase 3: Context Layer Integration** - Bridge PTY layer with Solid.js reactivity, subscription management
-- [ ] **Phase 4: Terminal View Rendering** - Render agent output in TUI with dirty-row optimization
+- [x] **Phase 4: Terminal View Rendering** - Render agent output in TUI with dirty-row optimization
 - [ ] **Phase 5: Input Forwarding** - Route keyboard input to focused agent PTY
 - [ ] **Phase 6: Lifecycle Management** - Track agent status, restart agents, exit cleanup
 - [ ] **Phase 7: Terminal Resize** - Propagate dimension changes to PTYs
@@ -101,8 +101,8 @@ Plans:
 **Plans:** 2 plans
 
 Plans:
-- [ ] 04-01-PLAN.md — Terminal rendering core (RGBA cache, cell renderer, TerminalView) wired into ContentArea
-- [ ] 04-02-PLAN.md — Activity indicators in tabs/sidebar, git context panel, toggle command
+- [x] 04-01-PLAN.md — Terminal rendering core (RGBA cache, cell renderer, TerminalView) wired into ContentArea
+- [x] 04-02-PLAN.md — Activity indicators in tabs/sidebar, git context panel, toggle command
 
 ---
 
@@ -165,12 +165,12 @@ Plans:
 | 1. Native PTY Integration | 2/2 | Complete | 2026-04-15 |
 | 2. Terminal Emulation | 3/3 | Complete | 2026-04-15 |
 | 3. Context Layer Integration | 1/1 | Complete | 2026-04-15 |
-| 4. Terminal View Rendering | 0/2 | In Progress | - |
+| 4. Terminal View Rendering | 2/2 | Complete | 2026-04-16 |
 | 5. Input Forwarding | 0/0 | Not started | - |
 | 6. Lifecycle Management | 0/0 | Not started | - |
 | 7. Terminal Resize | 0/0 | Not started | - |
 
-**Overall Progress:** 3/7 phases complete (43%)
+**Overall Progress:** 4/7 phases complete (57%)
 
 ## Notes
 

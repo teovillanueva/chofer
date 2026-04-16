@@ -45,7 +45,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Git Context
 
-- [ ] **GIT-01**: Current git branch is displayed in session/agent UI
+- [x] **GIT-01**: Current git branch is displayed in session/agent UI
 
 ## v2 Requirements
 
@@ -108,7 +108,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | RSIZ-02 | Phase 7 | Pending |
 | ACTV-01 | Phase 4 | Complete |
 | ACTV-02 | Phase 4 | Complete |
-| GIT-01 | Phase 4 | Pending |
+| GIT-01 | Phase 4 | Complete |
 
 **Coverage:**
 - v1 requirements: 19 total

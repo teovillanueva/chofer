@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import { TextAttributes } from '@opentui/core';
 import { renderRow } from '../cell-renderer';
-import { BLACK, WHITE, getCachedRGBA } from '../rgba-cache';
+import { BLACK, getCachedRGBA } from '../rgba-cache';
 import type { TerminalCell, TerminalCursor } from '../../terminal/types';
 import type { RGBA } from '@opentui/core';
 
@@ -166,7 +166,7 @@ describe('cell renderer - renderRow', () => {
     expect(buf.setCellCalls[1]!.x).toBe(2);
   });
 
-  it('cursor rendered as reverse video at cursor position when isAtBottom', () => {
+  it('cursor position does NOT affect cell rendering (cursor overlay removed)', () => {
     const buf = createMockBuffer();
     const cell = makeCell({
       fg: { r: 200, g: 100, b: 50 },
@@ -176,22 +176,7 @@ describe('cell renderer - renderRow', () => {
     renderRow(buf as any, [cell], 0, 1, 0, 0, cursor, true);
 
     const call = buf.setCellCalls[0]!;
-    // Cursor swaps: fg becomes resolved bg, bg becomes WHITE
-    expect(call.fg).toBe(getCachedRGBA(10, 20, 30));
-    expect(call.bg).toBe(WHITE);
-  });
-
-  it('does NOT render cursor when scrolled back (isAtBottom=false)', () => {
-    const buf = createMockBuffer();
-    const cell = makeCell({
-      fg: { r: 200, g: 100, b: 50 },
-      bg: { r: 10, g: 20, b: 30 },
-    });
-    const cursor = cursorAt(0, 0);
-    renderRow(buf as any, [cell], 0, 1, 0, 0, cursor, false);
-
-    const call = buf.setCellCalls[0]!;
-    // No cursor: colors are normal (fg=white equiv, bg=black equiv)
+    // No cursor overlay: colors remain as-is (agent CLIs render their own cursor via VT sequences)
     expect(call.fg).toBe(getCachedRGBA(200, 100, 50));
     expect(call.bg).toBe(getCachedRGBA(10, 20, 30));
   });

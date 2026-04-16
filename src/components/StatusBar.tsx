@@ -24,9 +24,21 @@ export function StatusBar() {
           {"GIT "}
         </text>
       </Show>
-      <text fg="gray" bg="#222222">
-        {"C-K cmds  C-G git  A-\u2191\u2193 sessions  A-\u2190\u2192 agents "}
-      </text>
+      <Show
+        when={session.focusMode}
+        fallback={
+          <text fg="gray" bg="#222222">
+            {"C-K cmds  C-G git  A-\u2191\u2193 sessions  A-\u2190\u2192 agents "}
+          </text>
+        }
+      >
+        <text fg="cyan" bg="#222222" bold>
+          {" FOCUSED "}
+        </text>
+        <text fg="gray" bg="#222222">
+          {"\u2502 Ctrl+Esc to exit "}
+        </text>
+      </Show>
     </box>
   );
 }

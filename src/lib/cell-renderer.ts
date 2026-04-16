@@ -2,13 +2,13 @@
  * Row-level terminal cell rendering to OptimizedBuffer.
  *
  * Renders a single row of TerminalCell data into an OpenTUI OptimizedBuffer,
- * handling colors, text attributes, dim, inverse, wide characters, and cursor overlay.
+ * handling colors, text attributes, dim, inverse, and wide characters.
  */
 
 import type { OptimizedBuffer } from '@opentui/core';
 import { TextAttributes } from '@opentui/core';
 import type { TerminalCell, TerminalCursor } from '../terminal/types';
-import { getCachedRGBA, BLACK, WHITE } from './rgba-cache';
+import { getCachedRGBA, BLACK } from './rgba-cache';
 
 /**
  * Render a single row of terminal cells into the buffer.
@@ -80,19 +80,8 @@ export function renderRow(
       [fgB, bgB] = [bgB, fgB];
     }
 
-    let fg = getCachedRGBA(fgR, fgG, fgB);
-    let bg = getCachedRGBA(bgR, bgG, bgB);
-
-    // Cursor overlay: block cursor as reverse video
-    const isCursor =
-      isAtBottom &&
-      cursor.visible &&
-      cursor.y === rowIndex &&
-      cursor.x === x;
-    if (isCursor) {
-      fg = bg;
-      bg = WHITE;
-    }
+    const fg = getCachedRGBA(fgR, fgG, fgB);
+    const bg = getCachedRGBA(bgR, bgG, bgB);
 
     // Build text attributes bitmask
     let attributes = 0;

@@ -40,8 +40,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Activity & Status
 
-- [ ] **ACTV-01**: Agents with new unread output show a visual activity indicator in sidebar/tabs
-- [ ] **ACTV-02**: Activity indicator clears when user views that agent's terminal
+- [x] **ACTV-01**: Agents with new unread output show a visual activity indicator in sidebar/tabs
+- [x] **ACTV-02**: Activity indicator clears when user views that agent's terminal
 
 ### Git Context
 
@@ -106,8 +106,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | LIFE-04 | Phase 1 | Complete |
 | RSIZ-01 | Phase 7 | Pending |
 | RSIZ-02 | Phase 7 | Pending |
-| ACTV-01 | Phase 4 | Pending |
-| ACTV-02 | Phase 4 | Pending |
+| ACTV-01 | Phase 4 | Complete |
+| ACTV-02 | Phase 4 | Complete |
 | GIT-01 | Phase 4 | Pending |
 
 **Coverage:**

@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: planning
-stopped_at: Phase 4 context gathered
-last_updated: "2026-04-15T22:18:55.575Z"
+status: executing
+stopped_at: Completed 04-01-PLAN.md
+last_updated: "2026-04-16T00:21:43Z"
 progress:
   total_phases: 7
   completed_phases: 3
-  total_plans: 6
-  completed_plans: 6
-  percent: 100
+  total_plans: 8
+  completed_plans: 7
+  percent: 70
 ---
 
 # Project State: Chofer
@@ -33,23 +33,22 @@ progress:
 
 ## Current Position
 
-**Phase:** 03-context-layer-integration
-**Plan:** 1 of 1 complete
+**Phase:** 04-terminal-view-rendering
+**Plan:** 1 of 2 complete
 **Task:** All tasks complete for Plan 01
-**Status:** Phase 03 Complete
+**Status:** Plan 04-01 Complete
 
 **Progress:**
-[██████████] 100%
-[██████████] 100% (6/6 plans complete)
-```
+[███████░░░] 70%
+[███████░░░] 70% (7/10 plans complete)
 
 ## Performance Metrics
 
 **Phases:**
 - Total: 7
 - Complete: 3
-- In progress: 0
-- Remaining: 4
+- In progress: 1
+- Remaining: 3
 
 **Requirements:**
 - Total v1: 19
@@ -58,8 +57,8 @@ progress:
 - Remaining: 11
 
 **Plans:**
-- Total: 6 (Phase 1: 2, Phase 2: 3, Phase 3: 1)
-- Complete: 6
+- Total: 8 (Phase 1: 2, Phase 2: 3, Phase 3: 1, Phase 4: 2)
+- Complete: 7
 - Failed: 0
 
 | Phase | Plan | Duration | Tasks | Files |
@@ -70,9 +69,10 @@ progress:
 | 02    | 02   | 10min    | 3     | 14    |
 | 02    | 03   | 2min     | 1     | 3     |
 | 03    | 01   | 6min     | 3     | 6     |
+| 04    | 01   | 7min     | 2     | 6     |
 
-**Velocity:** 13min per plan (6 samples)
-| Phase 03 P01 | 6min | 3 tasks | 6 files |
+**Velocity:** 12min per plan (7 samples)
+| Phase 04 P01 | 7min | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -103,6 +103,10 @@ progress:
 | 2026-04-15 | Added [test] preload to bunfig.toml | bun test needs explicit preload for @opentui/solid JSX transform | Tests can import .tsx modules |
 - [Phase 03]: DI-based createTerminalManager for testability (tests instantiate directly with mock emulators)
 - [Phase 03]: Module-level bridge functions avoid circular SessionContext<->TerminalContext imports
+- [Phase 04]: Used @opentui/core TextAttributes bitmask values directly (BOLD=1, DIM=2, ITALIC=4, UNDERLINE=8, STRIKETHROUGH=128)
+- [Phase 04]: Block cursor as reverse video (swap fg/bg, bg=WHITE) matching openmux pattern
+- [Phase 04]: Row cache for instant tab switching; filled on full updates, reused on incremental
+- [Phase 04]: onSizeChange callback with BoxRenderable `this` binding for dimension tracking
 
 ### Active TODOs
 
@@ -135,30 +139,30 @@ None currently.
 ## Session Continuity
 
 ### What Just Happened
-- Plan 03-01 executed: TerminalContext reactive bridge
-- Created src/contexts/TerminalContext.tsx with createTerminalManager, TerminalProvider, useTerminal
-- Wired per-agent version signals with macrotask coalescing for emulator onUpdate callbacks
-- Integrated lifecycle: registerAgent on PTY spawn, unregisterAgent on exit/removal
-- Phase 03 (Context Layer Integration) fully complete: 1/1 plans done
+- Plan 04-01 executed: Terminal view rendering pipeline
+- Created src/lib/rgba-cache.ts with RGBA color caching for zero-allocation rendering
+- Created src/lib/cell-renderer.ts with renderRow handling all cell attributes and cursor
+- Created src/components/TerminalView.tsx using renderAfter buffer writing pattern
+- Modified src/components/ContentArea.tsx to wire TerminalView for active agent
+- 15 unit tests pass covering all cell rendering scenarios
 
 ### Last Session
-- **Stopped at:** Phase 4 context gathered
-- **Timestamp:** 2026-04-15T21:57:35Z
+- **Stopped at:** Completed 04-01-PLAN.md
+- **Timestamp:** 2026-04-16T00:21:43Z
 
 ### Next Steps
-1. Begin Phase 04: Terminal View Rendering
-2. Build terminal renderer consuming TerminalContext version signals and emulator getDirtyUpdate
+1. Execute Phase 04 Plan 02 (activity indicators, git panel, or remaining Phase 4 work)
+2. Continue to Phase 05: Input Forwarding
 
 ### Context for Next Session
 If resuming after interruption:
-- Phase 01 complete: zig-pty built with Zig 0.16, PTY service wired
-- Phase 02 complete: libghostty-vt built, TypeScript emulator layer operational, PTY-emulator integration wired
-- Phase 03 complete: TerminalContext reactive bridge with version signals, scroll state, macrotask coalescing
-- Key new files: src/contexts/TerminalContext.tsx, src/contexts/__tests__/mock-emulator.ts
-- TerminalContext API: useTerminal() -> { getAgentVersion, getEmulator, getScrollState, setScrollOffset, scrollToBottom, scrollBy }
-- Provider tree: SessionProvider > TerminalProvider > CommandProvider
-- Pull-based: renderers call getEmulator(agentId)?.getDirtyUpdate(scrollState) when version changes
-- Run tests: `bun test src/contexts/__tests__/TerminalContext.test.ts`
+- Phase 01-03 complete: zig-pty, libghostty-vt, PTY service, emulator layer, TerminalContext
+- Phase 04 Plan 01 complete: Terminal rendering pipeline operational
+- Key new files: src/lib/rgba-cache.ts, src/lib/cell-renderer.ts, src/components/TerminalView.tsx
+- TerminalView uses renderAfter pattern: createEffect on version signal -> requestRender -> renderAfter callback writes cells to buffer
+- Row cache pattern: full updates fill cache, incremental updates only touch dirty rows
+- ContentArea renders TerminalView when activeAgent exists, dimensions tracked via onSizeChange
+- Run tests: `bun test src/lib/__tests__/`
 
 ---
 *State tracking initialized: 2026-04-15*

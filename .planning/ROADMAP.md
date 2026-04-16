@@ -119,7 +119,11 @@ Plans:
 3. TUI shortcuts (Ctrl+K for palette, Alt+arrows for navigation) intercept before reaching PTY
 4. User can use interactive CLI tools (vim, interactive prompts) within agent terminals without conflicts
 
-**Plans:** TBD
+**Plans:** 2 plans
+
+Plans:
+- [ ] 05-01-PLAN.md — Key encoding infrastructure (FFI symbols, emulator interface, native + fallback encoder)
+- [ ] 05-02-PLAN.md — Focus mode state, keyboard forwarding, paste, UI feedback (cyan border, status bar, cursor removal)
 
 ---
 
@@ -166,7 +170,7 @@ Plans:
 | 2. Terminal Emulation | 3/3 | Complete | 2026-04-15 |
 | 3. Context Layer Integration | 1/1 | Complete | 2026-04-15 |
 | 4. Terminal View Rendering | 2/2 | Complete | 2026-04-16 |
-| 5. Input Forwarding | 0/0 | Not started | - |
+| 5. Input Forwarding | 0/2 | Planning complete | - |
 | 6. Lifecycle Management | 0/0 | Not started | - |
 | 7. Terminal Resize | 0/0 | Not started | - |
 
@@ -180,4 +184,4 @@ Plans:
 - Phase 3 has no direct requirement mappings but is essential for multi-agent coordination and subscription management
 
 ---
-*Last updated: 2026-04-15*
+*Last updated: 2026-04-16*

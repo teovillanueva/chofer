@@ -22,9 +22,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Input
 
-- [ ] **INPT-01**: User can type into the focused agent's terminal (keyboard input forwarded to PTY)
+- [x] **INPT-01**: User can type into the focused agent's terminal (keyboard input forwarded to PTY)
 - [x] **INPT-02**: Special keys (Ctrl+C, arrows, etc.) are correctly encoded and forwarded to PTY
-- [ ] **INPT-03**: TUI shortcuts (Ctrl+K, Alt+arrows) are intercepted before reaching the PTY
+- [x] **INPT-03**: TUI shortcuts (Ctrl+K, Alt+arrows) are intercepted before reaching the PTY
 
 ### Agent Lifecycle
 
@@ -97,9 +97,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TERM-01 | Phase 2 | Complete |
 | TERM-02 | Phase 2 | Complete |
 | TERM-03 | Phase 2 | Complete |
-| INPT-01 | Phase 5 | Pending |
+| INPT-01 | Phase 5 | Complete |
 | INPT-02 | Phase 5 | Complete |
-| INPT-03 | Phase 5 | Pending |
+| INPT-03 | Phase 5 | Complete |
 | LIFE-01 | Phase 6 | Pending |
 | LIFE-02 | Phase 6 | Pending |
 | LIFE-03 | Phase 6 | Pending |

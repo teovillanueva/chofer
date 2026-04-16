@@ -3,26 +3,26 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: "Completed 05-01-PLAN.md"
-last_updated: "2026-04-16T02:05:00Z"
+stopped_at: "Completed 05-02-PLAN.md"
+last_updated: "2026-04-16T02:14:12Z"
 progress:
   total_phases: 7
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 10
-  completed_plans: 9
-  percent: 90
+  completed_plans: 10
+  percent: 100
 ---
 
 # Project State: Chofer
 
 **Last Updated:** 2026-04-16
-**Status:** Executing Phase 05
+**Status:** Phase 05 Complete
 
 ## Project Reference
 
 **Core Value:** Developers can spawn, monitor, and interact with multiple AI coding agents across repos from a single organized TUI
 
-**Current Focus:** Phase 5 - Input Forwarding (1 of 2 plans done)
+**Current Focus:** Phase 5 - Input Forwarding (2 of 2 plans done -- COMPLETE)
 
 **Key Context:**
 - Terminal multiplexer for AI agents (claude, codex) running in embedded PTYs
@@ -34,20 +34,20 @@ progress:
 ## Current Position
 
 **Phase:** 05-input-forwarding
-**Plan:** 1 of 2 complete
-**Task:** All tasks complete for Plan 01
-**Status:** Plan 05-01 Complete
+**Plan:** 2 of 2 complete
+**Task:** All tasks complete for Plan 02
+**Status:** Phase 05 Complete
 
 **Progress:**
-[█████████░] 90%
-[█████████░] 90% (9/10 plans complete)
+[██████████] 100%
+[██████████] 100% (10/10 plans complete)
 
 ## Performance Metrics
 
 **Phases:**
 - Total: 7
-- Complete: 4
-- In progress: 1
+- Complete: 5
+- In progress: 0
 - Remaining: 2
 
 **Requirements:**
@@ -58,7 +58,7 @@ progress:
 
 **Plans:**
 - Total: 10 (Phase 1: 2, Phase 2: 3, Phase 3: 1, Phase 4: 2, Phase 5: 2)
-- Complete: 9
+- Complete: 10
 - Failed: 0
 
 | Phase | Plan | Duration | Tasks | Files |
@@ -73,8 +73,9 @@ progress:
 
 | 04    | 02   | 4min     | 2     | 10    |
 | 05    | 01   | 5min     | 2     | 10    |
+| 05    | 02   | 5min     | 2     | 7     |
 
-**Velocity:** 10min per plan (9 samples)
+**Velocity:** 10min per plan (10 samples)
 
 ## Accumulated Context
 
@@ -115,6 +116,8 @@ progress:
 - [Phase 04]: Activity dots use TerminalContext version vs last-seen-version for unread detection
 - [Phase 05]: Replaced errore dependency with try/catch for native encoder fallback (simpler, no external dependency)
 - [Phase 05]: Dual-path key encoding: native Ghostty FFI encoder tried first, TypeScript fallback when unavailable
+- [Phase 05]: classifyKeyAction pure function extracted from CommandContext for testable key routing
+- [Phase 05]: Focus mode auto-exits on all agent change paths (setActiveAgent, removeAgent, deselect, setActiveSession, onExit)
 
 ### Active TODOs
 
@@ -147,32 +150,33 @@ None currently.
 ## Session Continuity
 
 ### What Just Happened
-- Plan 05-01 executed: Key encoding infrastructure
-- Created src/terminal/key-encoder-types.ts with KeyEncoderOptions and KeyboardEvent interfaces
-- Created src/terminal/key-encoder-fallback.ts with conservative TypeScript fallback encoder
-- Created src/terminal/key-encoder-native.ts with native Ghostty FFI encoder
-- Created src/terminal/key-encoder.ts adapter with encodeKeyForEmulator() entry point
-- Extended ITerminalEmulator with getKittyKeyboardFlags() and getMode()
-- Added 13 key encoding FFI symbol declarations to ffi.ts
-- 34 unit tests pass for fallback encoder
+- Plan 05-02 executed: Focus mode, input forwarding, paste handling, visual feedback
+- Added focusMode state to SessionContext with enter/exit/auto-exit on agent changes
+- Added focus mode gate as first check in keyboard handler (classifyKeyAction pure function)
+- Key forwarding to PTY via encodeKeyForEmulator when focused
+- Paste forwarding with bracketed paste support (DECSET 2004)
+- Cyan border on ContentArea when focused, FOCUSED indicator in StatusBar
+- Removed cursor overlay from cell renderer (agents render own cursor)
+- 16 new unit tests for focus mode gating and key encoding integration
+- Phase 05 is now COMPLETE (both plans executed)
 
 ### Last Session
-- **Stopped at:** Completed 05-01-PLAN.md
-- **Timestamp:** 2026-04-16T02:05:00Z
+- **Stopped at:** Completed 05-02-PLAN.md
+- **Timestamp:** 2026-04-16T02:14:12Z
 
 ### Next Steps
-1. Execute Plan 05-02: Focus mode, input forwarding, paste handling, visual feedback
-2. Continue to Phase 06: Lifecycle Management
+1. Continue to Phase 06: Lifecycle Management
+2. Continue to Phase 07: Polish and Integration
 
 ### Context for Next Session
 If resuming after interruption:
-- Phase 01-04 complete: zig-pty, libghostty-vt, PTY service, emulator layer, TerminalContext, rendering, activity, git panel
-- Phase 05 Plan 01 complete: Key encoding infrastructure (encodeKeyForEmulator, dual-path native + fallback)
-- Key new files: src/terminal/key-encoder.ts, key-encoder-types.ts, key-encoder-fallback.ts, key-encoder-native.ts
-- encodeKeyForEmulator() is the main entry point Plan 02 will use in the keyboard handler
-- ITerminalEmulator now has getKittyKeyboardFlags() and getMode() for mode-aware encoding
-- Run tests: `bun test src/terminal/__tests__/key-encoder-fallback.test.ts`
+- Phase 01-05 complete: zig-pty, libghostty-vt, PTY service, emulator layer, TerminalContext, rendering, activity, git panel, key encoding, focus mode, input forwarding
+- Focus mode: Enter to focus, Ctrl+Escape to exit, all keys forwarded to PTY when focused
+- Key files: src/commands/CommandContext.tsx (focus mode gate), src/contexts/SessionContext.tsx (focusMode state)
+- classifyKeyAction() exported for testing key routing logic
+- 96 total tests passing across 7 test files
+- Run tests: `bun test src/commands/__tests__/focus-mode.test.ts`
 
 ---
 *State tracking initialized: 2026-04-15*
-*Last updated: 2026-04-16T00:28:52Z*
+*Last updated: 2026-04-16T02:14:12Z*

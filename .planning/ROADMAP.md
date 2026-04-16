@@ -14,7 +14,7 @@ This roadmap delivers PTY-based AI agent execution with terminal rendering in a 
 - [x] **Phase 2: Terminal Emulation** - Parse VT sequences, maintain screen buffer, scrollback
 - [x] **Phase 3: Context Layer Integration** - Bridge PTY layer with Solid.js reactivity, subscription management
 - [x] **Phase 4: Terminal View Rendering** - Render agent output in TUI with dirty-row optimization
-- [ ] **Phase 5: Input Forwarding** - Route keyboard input to focused agent PTY
+- [x] **Phase 5: Input Forwarding** - Route keyboard input to focused agent PTY (completed 2026-04-16)
 - [ ] **Phase 6: Lifecycle Management** - Track agent status, restart agents, exit cleanup
 - [ ] **Phase 7: Terminal Resize** - Propagate dimension changes to PTYs
 
@@ -119,7 +119,7 @@ Plans:
 3. TUI shortcuts (Ctrl+K for palette, Alt+arrows for navigation) intercept before reaching PTY
 4. User can use interactive CLI tools (vim, interactive prompts) within agent terminals without conflicts
 
-**Plans:** 2 plans
+**Plans:** 2/2 plans complete
 
 Plans:
 - [ ] 05-01-PLAN.md — Key encoding infrastructure (FFI symbols, emulator interface, native + fallback encoder)
@@ -170,7 +170,7 @@ Plans:
 | 2. Terminal Emulation | 3/3 | Complete | 2026-04-15 |
 | 3. Context Layer Integration | 1/1 | Complete | 2026-04-15 |
 | 4. Terminal View Rendering | 2/2 | Complete | 2026-04-16 |
-| 5. Input Forwarding | 0/2 | Planning complete | - |
+| 5. Input Forwarding | 2/2 | Complete   | 2026-04-16 |
 | 6. Lifecycle Management | 0/0 | Not started | - |
 | 7. Terminal Resize | 0/0 | Not started | - |
 

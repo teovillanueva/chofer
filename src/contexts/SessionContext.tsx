@@ -26,6 +26,7 @@ interface SessionState {
   sidebarVisible: boolean;
   gitPanelVisible: boolean;
   busy: BusyState;
+  focusMode: boolean;
 }
 
 interface SessionContextValue {
@@ -45,6 +46,9 @@ interface SessionContextValue {
   toggleSidebar: () => void;
   toggleGitPanel: () => void;
   sessionsForRepo: (repoId: string) => Session[];
+  focusMode: boolean;
+  enterFocusMode: () => void;
+  exitFocusMode: () => void;
 }
 
 const SessionContext = createContext<SessionContextValue>();
@@ -57,8 +61,9 @@ export function SessionProvider(props: ParentProps) {
     sessions: persisted.sessions,
     activeSessionId: null,
     sidebarVisible: persisted.sidebarVisible,
-    gitPanelVisible: false,
+    gitPanelVisible: true,
     busy: { busy: false, message: "" },
+    focusMode: false,
   });
 
   const setBusy = (message: string) => setState("busy", { busy: true, message });
@@ -131,11 +136,13 @@ export function SessionProvider(props: ParentProps) {
   const setActiveSession = (id: string) => {
     sessionService.setActiveSession(id);
     setState("activeSessionId", id);
+    setState("focusMode", false);
   };
 
   const deselect = () => {
     sessionService.setActiveSession(null);
     setState("activeSessionId", null);
+    setState("focusMode", false);
   };
 
   const addAgent = (command: AgentCommand, name?: string): string => {
@@ -168,6 +175,8 @@ export function SessionProvider(props: ParentProps) {
       pty.onExit(() => {
         // Unregister terminal subscription (safe to call multiple times)
         terminalUnregisterAgent(agent.id);
+        // Exit focus mode if the stopped agent was the active one
+        setState("focusMode", false);
         setState(produce((s) => {
           for (const ses of s.sessions) {
             const a = ses.agents.find((a) => a.id === agent.id);
@@ -209,6 +218,8 @@ export function SessionProvider(props: ParentProps) {
   };
 
   const removeAgent = (agentId: string) => {
+    // Exit focus mode if the removed agent was focused
+    setState("focusMode", false);
     // Unregister terminal subscription FIRST (before emulator disposal)
     terminalUnregisterAgent(agentId);
     // Kill PTY (which disposes emulator)
@@ -231,6 +242,7 @@ export function SessionProvider(props: ParentProps) {
   const setActiveAgent = (agentId: string) => {
     const ses = getActiveSession();
     if (ses) sessionService.updateActiveAgent(ses.id, agentId);
+    setState("focusMode", false);
     setState(produce((s) => {
       const ses = s.sessions.find((ses) => ses.id === s.activeSessionId);
       if (ses) ses.activeAgentId = agentId;
@@ -246,6 +258,19 @@ export function SessionProvider(props: ParentProps) {
 
   const toggleGitPanel = () => {
     setState("gitPanelVisible", (v) => !v);
+  };
+
+  const enterFocusMode = () => {
+    const ses = getActiveSession();
+    if (!ses) return;
+    const agent = ses.agents.find((a) => a.id === ses.activeAgentId);
+    if (agent?.status === "running") {
+      setState("focusMode", true);
+    }
+  };
+
+  const exitFocusMode = () => {
+    setState("focusMode", false);
   };
 
   const sessionsForRepo = (repoId: string): Session[] =>
@@ -278,6 +303,9 @@ export function SessionProvider(props: ParentProps) {
     toggleSidebar,
     toggleGitPanel,
     sessionsForRepo,
+    get focusMode() { return state.focusMode; },
+    enterFocusMode,
+    exitFocusMode,
   };
 
   return (

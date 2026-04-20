@@ -1,0 +1,71 @@
+---
+title: Contributing
+description: How to contribute to Chofer.
+---
+
+Chofer is open source under the MIT license. Contributions are welcome.
+
+## Setup
+
+```bash
+# Clone the repo
+git clone https://github.com/teovillanueva/chofer.git
+cd chofer
+
+# Install dependencies
+bun install
+
+# Run in development mode
+bun run --watch src/index.tsx
+```
+
+## Project structure
+
+The TUI app lives in `src/`. The documentation website lives in `www/`.
+
+```
+chofer/
+├── src/           # TUI application (Bun + Solid.js + @opentui)
+├── www/           # Documentation website (Next.js + Fumadocs)
+├── references/    # Reference implementations (openmux)
+└── .planning/     # Architecture docs and roadmap
+```
+
+## Tech stack
+
+- **Runtime:** Bun
+- **UI:** Solid.js + @opentui/solid
+- **Database:** SQLite via `bun:sqlite`
+- **Language:** TypeScript with strict mode
+
+## TypeScript notes
+
+The project uses strict TypeScript:
+
+- `verbatimModuleSyntax: true` -- use `import type` for type-only imports
+- `noUncheckedIndexedAccess: true` -- guard array index access
+- JSX source is `@opentui/solid`, not React
+
+```bash
+# Type check
+npx tsc --noEmit
+```
+
+## Architecture
+
+Read the [Architecture](/docs/architecture) page to understand the codebase structure before diving in.
+
+Key patterns:
+- **Command Registry** -- add new commands in `src/commands/definitions.ts`
+- **Context Providers** -- `SessionProvider` wraps `CommandProvider`
+- **Service Layer** -- business logic in `src/services/`
+
+## Running the docs site
+
+```bash
+cd www
+bun install
+bun run dev
+```
+
+The docs site runs on Next.js 16 with [Fumadocs](https://fumadocs.dev) for documentation. Content lives in `www/content/docs/` as MDX files.

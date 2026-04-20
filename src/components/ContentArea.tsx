@@ -1,17 +1,37 @@
-import { createSignal, Show } from "solid-js";
+import { createEffect, createSignal, onCleanup, Show } from "solid-js";
 import { useSession } from "../contexts/SessionContext";
+import { setContentDimensions, useTerminal } from "../contexts/TerminalContext";
 import { TabBar } from "./TabBar";
 import { TerminalView } from "./TerminalView";
 import type { BoxRenderable } from "@opentui/core";
 
+const SPINNER = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
+
 export function ContentArea() {
   const session = useSession();
+  const terminal = useTerminal();
   const [contentWidth, setContentWidth] = createSignal(0);
   const [contentHeight, setContentHeight] = createSignal(0);
+  const [spinnerIdx, setSpinnerIdx] = createSignal(0);
+
+  const isLoading = () => {
+    const agent = session.activeAgent;
+    if (!agent || agent.status !== "running") return false;
+    return terminal.getAgentVersion(agent.id) === 0;
+  };
+
+  createEffect(() => {
+    if (isLoading()) {
+      const id = setInterval(() => setSpinnerIdx((i) => (i + 1) % SPINNER.length), 80);
+      onCleanup(() => clearInterval(id));
+    }
+  });
 
   function handleSizeChange(this: BoxRenderable) {
     setContentWidth(this.width);
     setContentHeight(this.height);
+    // Cache for PTY spawns so new agents start at the correct size
+    setContentDimensions(this.width, this.height);
   }
 
   return (
@@ -44,13 +64,22 @@ export function ContentArea() {
       >
         {(agent) => (
           <box flexGrow={1} onSizeChange={handleSizeChange}>
-            {/* Terminal view (fills available space) */}
-            <Show when={contentWidth() > 0 && contentHeight() > 0}>
-              <TerminalView
-                agentId={agent().id}
-                width={contentWidth()}
-                height={contentHeight()}
-              />
+            <Show
+              when={!isLoading()}
+              fallback={
+                <box flexGrow={1} alignItems="center" justifyContent="center">
+                  <text fg="cyan">{SPINNER[spinnerIdx()]}</text>
+                  <text fg="gray">{" Starting agent..."}</text>
+                </box>
+              }
+            >
+              <Show when={contentWidth() > 0 && contentHeight() > 0}>
+                <TerminalView
+                  agentId={agent().id}
+                  width={contentWidth()}
+                  height={contentHeight()}
+                />
+              </Show>
             </Show>
           </box>
         )}

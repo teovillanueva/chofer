@@ -1,0 +1,97 @@
+---
+title: Concepts
+description: Core concepts behind Chofer - repositories, sessions, agents, and worktrees.
+---
+
+Chofer organizes work into a three-level hierarchy: **Repositories** contain **Sessions**, and Sessions contain **Agents**.
+
+```
+repo (api-server)
+├── session (feat/auth)
+│   ├── agent (claude) [*]
+│   └── agent (codex)  [*]
+└── session (fix/perf)
+    └── agent (claude)  [ ]
+```
+
+## Repositories
+
+A repository is a Git project that Chofer manages locally. When you add a repository by URL, Chofer clones it to `~/.chofer/repositories/{id}/`.
+
+Repositories are the top-level organizational unit. All sessions and agents are scoped to a repository.
+
+**Adding a repository:**
+
+1. Press `Ctrl+K` to open the command palette
+2. Select **Add Repository**
+3. Paste a Git clone URL (HTTPS or SSH)
+
+Removing a repository cascades -- all sessions and agents within it are deleted.
+
+## Sessions
+
+A session is an isolated workspace for a set of agents. Each session creates a **git worktree** -- a separate checkout of the repository on its own branch.
+
+This is the key to Chofer's isolation model: agents in different sessions can work on the same repository without file conflicts, because each session has its own copy of the working tree.
+
+```
+~/.chofer/repositories/abc123/     # main clone
+~/.chofer/sessions/session-1/      # worktree: feat/auth branch
+~/.chofer/sessions/session-2/      # worktree: fix/perf branch
+```
+
+**Creating a session:**
+
+1. Press `Ctrl+K` and select **New Session**
+2. Choose the target repository
+3. Enter a name (used as the worktree branch name)
+
+Sessions persist across restarts. Their paths and metadata are stored in SQLite.
+
+## Agents
+
+An agent is a running AI CLI process inside a session. Currently supported:
+
+| Agent | CLI Command | Provider |
+|-------|------------|----------|
+| Claude Code | `claude` | Anthropic |
+| Codex | `codex` | OpenAI |
+
+Agents are spawned as real terminal processes in PTYs within their session's worktree directory. Each agent:
+
+- Runs independently with full filesystem access to the worktree
+- Has its own terminal emulation (colors, cursor, ANSI codes)
+- Tracks a CLI session ID for resume capability
+- Can be in one of these states: `idle`, `running`, `stopped`, `error`
+
+**Spawning an agent:**
+
+1. Press `Ctrl+K` and select **New Agent**
+2. Choose the agent type (claude or codex)
+3. The agent launches immediately in the active session's worktree
+
+Multiple agents can run simultaneously in the same session, sharing the worktree.
+
+## Worktrees
+
+Chofer uses [git worktrees](https://git-scm.com/docs/git-worktree) to provide isolation between sessions. A worktree is a linked copy of a repository that shares the same `.git` directory but has its own working tree and branch.
+
+Benefits:
+- **No conflicts** -- agents in different sessions edit different file copies
+- **Lightweight** -- worktrees share Git objects, no full clone needed
+- **Branch isolation** -- each session works on its own branch
+- **Clean merges** -- finish work in a session, merge the branch, delete the session
+
+This is the same pattern used by [Conductor](https://conductor.build) for workspace isolation.
+
+## Data storage
+
+All Chofer data is stored locally:
+
+| Path | Content |
+|------|---------|
+| `~/.chofer/data.db` | SQLite database (repos, sessions, agents, app state) |
+| `~/.chofer/repositories/` | Cloned Git repositories |
+| `~/.chofer/sessions/` | Session worktree directories |
+
+The SQLite database tracks all entity relationships and persists UI state (active session, sidebar visibility) across restarts.

@@ -5,6 +5,7 @@ import { CommandProvider, useCommands } from "./commands";
 import { Home } from "./components/Home";
 import { Sidebar } from "./components/Sidebar";
 import { ContentArea } from "./components/ContentArea";
+import { GitPanel } from "./components/GitPanel";
 import { StatusBar } from "./components/StatusBar";
 import { CommandPalette } from "./components/CommandPalette";
 import { ConfirmDialog } from "./components/ConfirmDialog";
@@ -27,10 +28,13 @@ function AppLayout() {
         when={session.state.activeSessionId}
         fallback={<Home />}
       >
-        {/* Main area: sidebar + content */}
+        {/* Main area: sidebar + content + git panel */}
         <box flexDirection="row" flexGrow={1} gap={1}>
           <Sidebar />
           <ContentArea />
+          <Show when={session.state.gitPanelVisible && session.activeSession}>
+            <GitPanel sessionPath={session.activeSession!.path} />
+          </Show>
         </box>
 
         {/* Status bar */}

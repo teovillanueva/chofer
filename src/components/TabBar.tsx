@@ -1,4 +1,4 @@
-import { For, Show, createSignal, createEffect, on } from "solid-js";
+import { For, Show, createSignal, createEffect, on, onCleanup } from "solid-js";
 import { useSession } from "../contexts/SessionContext";
 import { useTerminal } from "../contexts/TerminalContext";
 import {
@@ -6,44 +6,43 @@ import {
   getActivityDisplay,
 } from "../lib/activity";
 
+const SPINNER_FRAMES = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
+
 export function TabBar() {
   const session = useSession();
   const terminal = useTerminal();
 
-  // Track the "last seen version" for each agent to detect unread output
-  const [lastSeenVersions, setLastSeenVersions] = createSignal<
-    Record<string, number>
-  >({});
-
   const agents = () => session.activeSession?.agents ?? [];
   const activeAgentId = () => session.activeSession?.activeAgentId ?? null;
 
-  // When the active agent changes, mark its current version as "seen" (ACTV-02: clear on focus)
+  // Spinner animation: only runs when at least one agent is "thinking"
+  const [spinnerIdx, setSpinnerIdx] = createSignal(0);
+  let spinnerTimer: ReturnType<typeof setInterval> | null = null;
+
+  const hasThinkingAgent = () =>
+    agents().some((agent) => {
+      const hookState = terminal.getHookState(agent.id);
+      const state = getAgentActivityState(agent.status, activeAgentId() === agent.id, hookState);
+      return state === "thinking";
+    });
+
   createEffect(
-    on(
-      () => activeAgentId(),
-      (agentId) => {
-        if (!agentId) return;
-        const currentVersion = terminal.getAgentVersion(agentId);
-        setLastSeenVersions((prev) => ({ ...prev, [agentId]: currentVersion }));
-      },
-    ),
+    on(hasThinkingAgent, (thinking) => {
+      if (thinking && !spinnerTimer) {
+        spinnerTimer = setInterval(() => {
+          setSpinnerIdx((i) => (i + 1) % SPINNER_FRAMES.length);
+        }, 80);
+      } else if (!thinking && spinnerTimer) {
+        clearInterval(spinnerTimer);
+        spinnerTimer = null;
+        setSpinnerIdx(0);
+      }
+    }),
   );
 
-  // Also update last-seen when the active agent's version changes (while focused)
-  createEffect(
-    on(
-      () => {
-        const id = activeAgentId();
-        return id ? terminal.getAgentVersion(id) : -1;
-      },
-      (version) => {
-        const id = activeAgentId();
-        if (!id || version < 0) return;
-        setLastSeenVersions((prev) => ({ ...prev, [id]: version }));
-      },
-    ),
-  );
+  onCleanup(() => {
+    if (spinnerTimer) clearInterval(spinnerTimer);
+  });
 
   return (
     <box height={1} flexDirection="row" width="100%">
@@ -58,29 +57,25 @@ export function TabBar() {
             const isActive = () => activeAgentId() === agent.id;
 
             const activityState = () => {
-              const currentVersion = terminal.getAgentVersion(agent.id);
-              const lastSeen =
-                (lastSeenVersions()[agent.id] as number | undefined) ?? 0;
-              const hasUnread = currentVersion > lastSeen;
-              return getAgentActivityState(
-                agent.status,
-                isActive(),
-                hasUnread,
-              );
+              const hookState = terminal.getHookState(agent.id);
+              return getAgentActivityState(agent.status, isActive(), hookState);
             };
 
             const activityDisplay = () => getActivityDisplay(activityState());
 
-            const dotPrefix = () => {
+            const indicator = () => {
               const display = activityDisplay();
-              return display.dot ? display.dot + " " : "";
+              if (display.animated) {
+                return SPINNER_FRAMES[spinnerIdx()] ?? SPINNER_FRAMES[0]!;
+              }
+              return display.dot;
             };
 
             return (
               <box height={1} flexDirection="row">
-                <Show when={activityDisplay().dot}>
+                <Show when={indicator()}>
                   <text fg={activityDisplay().color}>
-                    {" " + activityDisplay().dot}
+                    {" " + indicator()}
                   </text>
                 </Show>
                 <text

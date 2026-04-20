@@ -10,11 +10,10 @@
  * Strip OSC sequences that cause flash/flicker or unwanted state mutations.
  *
  * Stripped: OSC 0/1/2 (title), OSC 7 (cwd), OSC 9 (notification),
- *           OSC 10/11/12 (color set), OSC 22/23 (icon/title stack),
+ *           OSC 10/11/12 (color set/query), OSC 22/23 (icon/title stack),
  *           OSC 777 (notification).
  *
- * Preserved: Color query sequences (OSC 10/11/12 with '?'), all other OSC,
- *            CSI, and other escape sequences.
+ * Preserved: All other OSC, CSI, and other escape sequences.
  */
 export function stripProblematicOscSequences(text: string): string {
   const ESC = '\x1b';
@@ -37,17 +36,6 @@ export function stripProblematicOscSequences(text: string): string {
       const code = parseInt(codeStr, 10);
 
       if (codeStr.length > 0 && stripCodes.has(code)) {
-        const isColorCode = code === 10 || code === 11 || code === 12;
-
-        // Keep color query sequences (OSC 10/11/12 with '?')
-        if (isColorCode && pos < text.length && text[pos] === ';') {
-          if (pos + 1 < text.length && text[pos + 1] === '?') {
-            result += text[i];
-            i++;
-            continue;
-          }
-        }
-
         // Skip to end of OSC (BEL or ST)
         while (pos < text.length) {
           if (text[pos] === BEL) {

@@ -8,6 +8,8 @@ import { createSignal } from 'solid-js';
 import type { ITerminalEmulator } from '../terminal/emulator-interface';
 import type { TerminalScrollState } from '../terminal/types';
 import { getAgentEmulator } from '../services/emulator';
+import type { HookAgentState } from '../services/status-watcher';
+import { watchAgent as swWatchAgent, unwatchAgent as swUnwatchAgent, viewAgent as swViewAgent } from '../services/status-watcher';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -28,6 +30,7 @@ export interface TerminalManager {
   scrollBy(agentId: string, delta: number): void;
   registerAgent(agentId: string): void;
   unregisterAgent(agentId: string): void;
+  getHookState(agentId: string): HookAgentState;
   dispose(): void;
 }
 
@@ -40,6 +43,7 @@ export interface TerminalContextValue {
   scrollBy(agentId: string, delta: number): void;
   registerAgent(agentId: string): void;
   unregisterAgent(agentId: string): void;
+  getHookState(agentId: string): HookAgentState;
 }
 
 // ---------------------------------------------------------------------------
@@ -57,6 +61,7 @@ export function createTerminalManager(
 ): TerminalManager {
   const agentStates = new Map<string, AgentTerminalState>();
   const [agentVersions, setAgentVersions] = createSignal<Record<string, number>>({});
+  const [hookStates, setHookStates] = createSignal<Record<string, HookAgentState>>({});
 
   function bumpVersion(agentId: string): void {
     setAgentVersions((prev) => ({
@@ -109,6 +114,11 @@ export function createTerminalManager(
       },
       unsubscribe,
     });
+
+    // Wire status-watcher hook state
+    swWatchAgent(agentId, (state) => {
+      setHookStates((prev) => ({ ...prev, [agentId]: state }));
+    });
   }
 
   function unregisterAgent(agentId: string): void {
@@ -120,6 +130,14 @@ export function createTerminalManager(
 
     // Clean up version entry
     setAgentVersions((prev) => {
+      const next = { ...prev };
+      delete next[agentId];
+      return next;
+    });
+
+    // Clean up hook state
+    swUnwatchAgent(agentId);
+    setHookStates((prev) => {
       const next = { ...prev };
       delete next[agentId];
       return next;
@@ -171,7 +189,14 @@ export function createTerminalManager(
     return (agentVersions()[agentId] as number | undefined) ?? 0;
   }
 
+  function getHookState(agentId: string): HookAgentState {
+    return (hookStates()[agentId] as HookAgentState | undefined) ?? "unknown";
+  }
+
   function dispose(): void {
+    for (const [agentId] of agentStates) {
+      swUnwatchAgent(agentId);
+    }
     for (const [, state] of agentStates) {
       state.unsubscribe?.();
     }
@@ -187,6 +212,7 @@ export function createTerminalManager(
     scrollBy,
     registerAgent,
     unregisterAgent,
+    getHookState,
     dispose,
   };
 }
@@ -197,6 +223,10 @@ export function createTerminalManager(
 
 let _registerAgent: ((agentId: string) => void) | null = null;
 let _unregisterAgent: ((agentId: string) => void) | null = null;
+
+// Last known content area dimensions (for spawning PTYs at the correct size)
+let _contentCols = 80;
+let _contentRows = 24;
 
 function setTerminalLifecycle(
   register: (agentId: string) => void,
@@ -211,12 +241,36 @@ function clearTerminalLifecycle(): void {
   _unregisterAgent = null;
 }
 
+/**
+ * Clear an agent's hook state when the user focuses/views it.
+ * Called from SessionContext.setActiveAgent via module bridge.
+ */
+export function terminalViewAgent(agentId: string): void {
+  swViewAgent(agentId);
+}
+
 export function terminalRegisterAgent(agentId: string): void {
   _registerAgent?.(agentId);
 }
 
 export function terminalUnregisterAgent(agentId: string): void {
   _unregisterAgent?.(agentId);
+}
+
+/**
+ * Update the cached content area dimensions.
+ * Called from ContentArea's onSizeChange so that PTY spawns use the correct size.
+ */
+export function setContentDimensions(cols: number, rows: number): void {
+  _contentCols = cols;
+  _contentRows = rows;
+}
+
+/**
+ * Get the last known content area dimensions for spawning PTYs.
+ */
+export function getContentDimensions(): { cols: number; rows: number } {
+  return { cols: _contentCols, rows: _contentRows };
 }
 
 // ---------------------------------------------------------------------------
@@ -245,6 +299,7 @@ export function TerminalProvider(props: ParentProps) {
     scrollBy: manager.scrollBy,
     registerAgent: manager.registerAgent,
     unregisterAgent: manager.unregisterAgent,
+    getHookState: manager.getHookState,
   };
 
   return (

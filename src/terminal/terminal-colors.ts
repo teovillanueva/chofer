@@ -69,12 +69,29 @@ function generate256Palette(): number[] {
   return palette;
 }
 
-/** Get default terminal colors (white on black, standard 256-palette). */
+// ---------------------------------------------------------------------------
+// Global detected colors (set once at startup, before TUI renders)
+// ---------------------------------------------------------------------------
+
+let _detectedForeground: number | null = null;
+let _detectedBackground: number | null = null;
+
+/**
+ * Store colors detected from the host terminal (call once at startup).
+ * Subsequent calls to getDefaultColors() will use these values.
+ */
+export function setDetectedColors(foreground: number, background: number): void {
+  _detectedForeground = foreground;
+  _detectedBackground = background;
+}
+
+/** Get default terminal colors, using detected host colors when available. */
 export function getDefaultColors(): TerminalColors {
+  const hasDetected = _detectedBackground !== null;
   return {
-    foreground: 0xffffff,
-    background: 0x000000,
+    foreground: _detectedForeground ?? 0xffffff,
+    background: _detectedBackground ?? 0x000000,
     palette: generate256Palette(),
-    isDefault: true,
+    isDefault: !hasDetected,
   };
 }

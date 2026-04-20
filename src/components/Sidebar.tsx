@@ -1,4 +1,4 @@
-import { For, Show, createSignal, createEffect, on } from "solid-js";
+import { For, Show } from "solid-js";
 import { useSession } from "../contexts/SessionContext";
 import { useTerminal } from "../contexts/TerminalContext";
 import {
@@ -14,40 +14,7 @@ export function Sidebar() {
   const session = useSession();
   const terminal = useTerminal();
 
-  // Track last-seen versions across ALL agents (not just active session)
-  // for sidebar activity aggregation
-  const [lastSeenVersions, setLastSeenVersions] = createSignal<
-    Record<string, number>
-  >({});
-
-  // When the active agent changes, mark its version as seen
   const activeAgentId = () => session.activeSession?.activeAgentId ?? null;
-
-  createEffect(
-    on(
-      () => activeAgentId(),
-      (agentId) => {
-        if (!agentId) return;
-        const currentVersion = terminal.getAgentVersion(agentId);
-        setLastSeenVersions((prev) => ({ ...prev, [agentId]: currentVersion }));
-      },
-    ),
-  );
-
-  // Update last-seen when focused agent's version changes
-  createEffect(
-    on(
-      () => {
-        const id = activeAgentId();
-        return id ? terminal.getAgentVersion(id) : -1;
-      },
-      (version) => {
-        const id = activeAgentId();
-        if (!id || version < 0) return;
-        setLastSeenVersions((prev) => ({ ...prev, [id]: version }));
-      },
-    ),
-  );
 
   /** Get the aggregated activity state for all agents in a session */
   function sessionActivityState(
@@ -55,17 +22,14 @@ export function Sidebar() {
     activeSessionAgentId: string | null,
   ): ActivityState {
     const states = sessionAgents.map((agent) => {
-      const currentVersion = terminal.getAgentVersion(agent.id);
-      const lastSeen =
-        (lastSeenVersions()[agent.id] as number | undefined) ?? 0;
-      const hasUnread = currentVersion > lastSeen;
+      const hookState = terminal.getHookState(agent.id);
       const isFocused =
         agent.id === activeAgentId() &&
         agent.id === activeSessionAgentId;
       return getAgentActivityState(
         agent.status as "idle" | "running" | "stopped" | "error",
         isFocused,
-        hasUnread,
+        hookState,
       );
     });
     return aggregateActivityStates(states);

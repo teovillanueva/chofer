@@ -28,7 +28,7 @@ export function StatusBar() {
         when={session.focusMode}
         fallback={
           <text fg="gray" bg="#222222">
-            {"C-K cmds  C-G git  A-\u2191\u2193 sessions  A-\u2190\u2192 agents "}
+            {"C-K cmds  C-I focus  C-G git  A-\u2191\u2193 sessions  A-\u2190\u2192 agents "}
           </text>
         }
       >
@@ -36,7 +36,7 @@ export function StatusBar() {
           {" FOCUSED "}
         </text>
         <text fg="gray" bg="#222222">
-          {"\u2502 Ctrl+Esc to exit "}
+          {"\u2502 Alt+Esc to exit "}
         </text>
       </Show>
     </box>

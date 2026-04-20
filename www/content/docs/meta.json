@@ -1,0 +1,13 @@
+{
+  "title": "Documentation",
+  "pages": [
+    "index",
+    "installation",
+    "concepts",
+    "commands",
+    "architecture",
+    "comparison",
+    "roadmap",
+    "contributing"
+  ]
+}

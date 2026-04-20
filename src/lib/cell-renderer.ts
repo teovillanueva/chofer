@@ -5,7 +5,7 @@
  * handling colors, text attributes, dim, inverse, and wide characters.
  */
 
-import type { OptimizedBuffer } from '@opentui/core';
+import type { OptimizedBuffer, RGBA } from '@opentui/core';
 import { TextAttributes } from '@opentui/core';
 import type { TerminalCell, TerminalCursor } from '../terminal/types';
 import { getCachedRGBA, BLACK } from './rgba-cache';
@@ -21,6 +21,7 @@ import { getCachedRGBA, BLACK } from './rgba-cache';
  * @param offsetY - Y offset in buffer coordinates
  * @param cursor - Cursor position and visibility
  * @param isAtBottom - Whether the viewport is at the bottom (cursor only shown when true)
+ * @param emptyBg - Background color for empty/null cells (defaults to BLACK)
  */
 export function renderRow(
   buffer: OptimizedBuffer,
@@ -31,14 +32,16 @@ export function renderRow(
   offsetY: number,
   cursor: TerminalCursor,
   isAtBottom: boolean,
+  emptyBg?: RGBA,
 ): void {
+  const bgFill = emptyBg ?? BLACK;
   let prevCellWasWide = false;
-  let prevBg = BLACK;
+  let prevBg = bgFill;
 
   for (let x = 0; x < cols; x++) {
     const cell = row?.[x] ?? null;
 
-    // Null cell: render empty space with black background
+    // Null cell: render empty space with default background
     if (!cell) {
       // Spacer cell after wide character
       if (prevCellWasWide) {
@@ -46,7 +49,7 @@ export function renderRow(
         prevCellWasWide = false;
         continue;
       }
-      buffer.setCell(x + offsetX, rowIndex + offsetY, ' ', BLACK, BLACK, 0);
+      buffer.setCell(x + offsetX, rowIndex + offsetY, ' ', bgFill, bgFill, 0);
       prevCellWasWide = false;
       continue;
     }

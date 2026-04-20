@@ -1,0 +1,83 @@
+---
+title: Commands & Shortcuts
+description: Command palette, keyboard shortcuts, and navigation.
+---
+
+Chofer is fully keyboard-driven. Every action is accessible via the command palette or keyboard shortcuts.
+
+## Command palette
+
+Press `Ctrl+K` to open the command palette. Start typing to filter commands.
+
+Commands support three types of effects:
+
+- **Submenu** -- opens a list of child commands (e.g., "New Session" shows a repo picker)
+- **Input** -- prompts for text input (e.g., "Add Repository" asks for a URL)
+- **Confirm** -- shows a yes/no dialog (e.g., "Remove Repository" asks for confirmation)
+
+## Navigation shortcuts
+
+| Shortcut | Action |
+|----------|--------|
+| `Alt+1..9` | Switch to agent tab by number |
+| `Alt+Left` | Previous tab |
+| `Alt+Right` | Next tab |
+| `Alt+Up` | Previous session in sidebar |
+| `Alt+Down` | Next session in sidebar |
+
+## Global shortcuts
+
+| Shortcut | Action |
+|----------|--------|
+| `Ctrl+K` | Open command palette |
+| `Ctrl+B` | Toggle sidebar visibility |
+| `Escape` | Close palette / cancel dialog |
+
+## Available commands
+
+### Repository management
+
+| Command | Description |
+|---------|-------------|
+| Add Repository | Clone a repository by Git URL |
+| Remove Repository | Delete a repository and all its sessions/agents |
+
+### Session management
+
+| Command | Description |
+|---------|-------------|
+| New Session | Create a new session with a git worktree |
+| Remove Session | Delete a session and its worktree |
+
+### Agent management
+
+| Command | Description |
+|---------|-------------|
+| New Agent | Spawn a Claude or Codex agent in the active session |
+| Remove Agent | Stop and remove an agent |
+
+### Navigation
+
+| Command | Description |
+|---------|-------------|
+| Focus Sidebar | Move focus to the sidebar tree |
+| Focus Content | Move focus to the content area |
+
+## Command registry
+
+Commands are defined using a registry pattern. Each command has:
+
+```typescript
+{
+  id: "add-repository",
+  label: "Add Repository",
+  shortcut: "ctrl+shift+a",
+  execute: () => ({
+    type: "input",
+    placeholder: "Git repository URL...",
+    onSubmit: (url) => addRepository(url),
+  }),
+}
+```
+
+Commands can be static or dynamic. Dynamic commands like `new-session-in-{repoId}` are resolved at execution time based on the current context.

@@ -1,6 +1,14 @@
+const std = @import("std");
+
 const terminal = @import("terminal.zig");
 const key_event = @import("key_event.zig");
 const key_encode = @import("key_encode.zig");
+
+/// Silence libghostty-vt's internal info/debug logs (e.g. PageList capacity adjustments)
+/// that would otherwise be written to stderr by the default Zig std.log.
+pub const std_options: std.Options = .{
+    .log_level = .warn,
+};
 
 comptime {
     // Terminal lifecycle

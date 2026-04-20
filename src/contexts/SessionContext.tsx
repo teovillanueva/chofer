@@ -11,8 +11,9 @@ import {
   type Agent,
   type AgentCommand,
 } from "../services";
+import { setOnCodexSessionIdCallback } from "../services/pty";
 import { logger } from "../services/logger";
-import { terminalRegisterAgent, terminalUnregisterAgent } from "./TerminalContext";
+import { terminalRegisterAgent, terminalUnregisterAgent, terminalViewAgent, getContentDimensions } from "./TerminalContext";
 
 // Re-export types for convenience
 export type { Repository, Session, Agent, AgentCommand, AgentStatus } from "../services";
@@ -59,7 +60,7 @@ export function SessionProvider(props: ParentProps) {
   const [state, setState] = createStore<SessionState>({
     repositories: persisted.repositories,
     sessions: persisted.sessions,
-    activeSessionId: null,
+    activeSessionId: persisted.activeSessionId,
     sidebarVisible: persisted.sidebarVisible,
     gitPanelVisible: true,
     busy: { busy: false, message: "" },
@@ -71,6 +72,86 @@ export function SessionProvider(props: ParentProps) {
 
   const getActiveSession = (): Session | undefined =>
     state.sessions.find((s) => s.id === state.activeSessionId);
+
+  // ── Shared PTY spawn helper ──────────────────────────────────────
+
+  /** Spawn (or re-spawn) a PTY for an agent that already exists in reactive state. */
+  const spawnAgentPty = (agentId: string, session: Session, resume = false): boolean => {
+    const agent = session.agents.find((a) => a.id === agentId);
+    if (!agent || !agent.cliSessionId) return false;
+
+    try {
+      const { cols, rows } = getContentDimensions();
+      const pty = ptyService.spawnAgent({
+        agentId: agent.id,
+        command: agent.command,
+        cwd: session.path,
+        cliSessionId: agent.cliSessionId,
+        cols,
+        rows,
+        resume,
+      });
+
+      choferDb.updateAgentPid(agent.id, pty.pid);
+      choferDb.updateAgentStatus(agent.id, "running");
+
+      pty.onExit(() => {
+        terminalUnregisterAgent(agent.id);
+        setState("focusMode", false);
+        setState(produce((s) => {
+          for (const ses of s.sessions) {
+            const a = ses.agents.find((a) => a.id === agent.id);
+            if (a) {
+              a.status = "stopped";
+              a.pid = null;
+              break;
+            }
+          }
+        }));
+      });
+
+      setState(produce((s) => {
+        for (const ses of s.sessions) {
+          const a = ses.agents.find((a) => a.id === agentId);
+          if (a) {
+            a.status = "running";
+            a.pid = pty.pid;
+            break;
+          }
+        }
+      }));
+
+      terminalRegisterAgent(agent.id);
+      return true;
+    } catch (error) {
+      logger.error({ agentId, err: error }, "PTY spawn failed");
+      choferDb.updateAgentStatus(agentId, "error");
+      setState(produce((s) => {
+        for (const ses of s.sessions) {
+          const a = ses.agents.find((a) => a.id === agentId);
+          if (a) {
+            a.status = "error";
+            break;
+          }
+        }
+      }));
+      return false;
+    }
+  };
+
+  /** Resume stopped or errored agents in a session. */
+  const resumeSessionAgents = (sessionId: string) => {
+    const session = state.sessions.find((s) => s.id === sessionId);
+    if (!session) return;
+
+    for (const agent of session.agents) {
+      if ((agent.status === "stopped" || agent.status === "error") && agent.cliSessionId) {
+        spawnAgentPty(agent.id, session, true);
+      }
+    }
+  };
+
+  // ── Actions ──────────────────────────────────────────────────────
 
   const addRepository = async (url: string): Promise<string> => {
     setBusy("Cloning repository...");
@@ -137,6 +218,7 @@ export function SessionProvider(props: ParentProps) {
     sessionService.setActiveSession(id);
     setState("activeSessionId", id);
     setState("focusMode", false);
+    resumeSessionAgents(id);
   };
 
   const deselect = () => {
@@ -150,7 +232,7 @@ export function SessionProvider(props: ParentProps) {
     if (!session) return "";
     const agent = agentService.addAgent(session.id, command, name);
 
-    // 1. Push agent to reactive state (with status "idle")
+    // Push agent to reactive state (with status "idle")
     setState(produce((s) => {
       const ses = s.sessions.find((ses) => ses.id === s.activeSessionId);
       if (!ses) return;
@@ -158,60 +240,10 @@ export function SessionProvider(props: ParentProps) {
       ses.activeAgentId = agent.id;
     }));
 
-    // 2. Spawn PTY after agent is in reactive state (PTY-03: auto-spawn on agent creation)
-    try {
-      const pty = ptyService.spawnAgent({
-        agentId: agent.id,
-        command: agent.command,
-        cwd: session.path,
-        cliSessionId: agent.cliSessionId!,
-      });
-
-      // Persist PID for orphan tracking (PTY-04)
-      choferDb.updateAgentPid(agent.id, pty.pid);
-      choferDb.updateAgentStatus(agent.id, "running");
-
-      // Register onExit to update reactive state when CLI process exits
-      pty.onExit(() => {
-        // Unregister terminal subscription (safe to call multiple times)
-        terminalUnregisterAgent(agent.id);
-        // Exit focus mode if the stopped agent was the active one
-        setState("focusMode", false);
-        setState(produce((s) => {
-          for (const ses of s.sessions) {
-            const a = ses.agents.find((a) => a.id === agent.id);
-            if (a) {
-              a.status = "stopped";
-              a.pid = null;
-              break;
-            }
-          }
-        }));
-      });
-
-      // Update reactive state with running status and PID
-      setState(produce((s) => {
-        const ses = s.sessions.find((ses) => ses.id === s.activeSessionId);
-        if (!ses) return;
-        const a = ses.agents.find((a) => a.id === agent.id);
-        if (a) {
-          a.status = "running";
-          a.pid = pty.pid;
-        }
-      }));
-
-      // Register with TerminalContext for reactive updates (after emulator is created)
-      terminalRegisterAgent(agent.id);
-    } catch (error) {
-      // Spawn failed -- set status to "error" (no auto-retry)
-      logger.error({ agentId: agent.id, error }, "PTY spawn failed");
-      choferDb.updateAgentStatus(agent.id, "error");
-      setState(produce((s) => {
-        const ses = s.sessions.find((ses) => ses.id === s.activeSessionId);
-        if (!ses) return;
-        const a = ses.agents.find((a) => a.id === agent.id);
-        if (a) a.status = "error";
-      }));
+    // Spawn PTY (uses shared helper)
+    if (spawnAgentPty(agent.id, session)) {
+      // Auto-focus the new agent
+      setState("focusMode", true);
     }
 
     return agent.id;
@@ -243,6 +275,8 @@ export function SessionProvider(props: ParentProps) {
     const ses = getActiveSession();
     if (ses) sessionService.updateActiveAgent(ses.id, agentId);
     setState("focusMode", false);
+    // Clear hook state so the agent shows as "idle" when unfocused later
+    terminalViewAgent(agentId);
     setState(produce((s) => {
       const ses = s.sessions.find((ses) => ses.id === s.activeSessionId);
       if (ses) ses.activeAgentId = agentId;
@@ -275,6 +309,29 @@ export function SessionProvider(props: ParentProps) {
 
   const sessionsForRepo = (repoId: string): Session[] =>
     state.sessions.filter((s) => s.repositoryId === repoId);
+
+  // ── Codex session ID callback ───────────────────────────────────
+  // When codex exits it prints its session ID; capture it for future resume.
+  setOnCodexSessionIdCallback((agentId, sessionId) => {
+    setState(produce((s) => {
+      for (const ses of s.sessions) {
+        const a = ses.agents.find((a) => a.id === agentId);
+        if (a) {
+          a.cliSessionId = sessionId;
+          break;
+        }
+      }
+    }));
+  });
+
+  // ── Resume agents on startup ─────────────────────────────────────
+
+  if (persisted.activeSessionId) {
+    // Defer so TerminalContext and other providers are ready
+    setTimeout(() => resumeSessionAgents(persisted.activeSessionId!), 0);
+  }
+
+  // ── Context value ────────────────────────────────────────────────
 
   const value: SessionContextValue = {
     state,

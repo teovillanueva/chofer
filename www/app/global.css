@@ -1,0 +1,90 @@
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+
+@theme {
+  --color-terminal-green: #4ade80;
+  --color-terminal-green-dim: #22c55e;
+  --color-terminal-amber: #fbbf24;
+  --color-terminal-cyan: #22d3ee;
+  --color-terminal-red: #f87171;
+  --color-terminal-purple: #a78bfa;
+  --color-surface: #111111;
+  --color-surface-raised: #1a1a1a;
+  --color-surface-border: #2a2a2a;
+  --color-text-primary: #e4e4e7;
+  --color-text-secondary: #71717a;
+  --color-text-muted: #52525b;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+html > body[data-scroll-locked] {
+  margin-right: 0px !important;
+  --removed-body-scroll-bar-size: 0px !important;
+}
+
+/* Force dark mode across the site */
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background-color: #0a0a0a;
+  color: var(--color-text-primary);
+}
+
+/* Terminal cursor blink animation */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.cursor-blink {
+  animation: blink 1s step-end infinite;
+}
+
+/* Scanline effect for hero */
+@keyframes scanline {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+
+/* ASCII art responsive sizing */
+.ascii-art {
+  font-size: clamp(0.35rem, 1.2vw, 0.85rem);
+  line-height: 1.2;
+  letter-spacing: 0.05em;
+}
+
+/* Selection color */
+::selection {
+  background-color: var(--color-terminal-green);
+  color: #0a0a0a;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0a0a0a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-surface-border);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
+}
+
+/* Override fumadocs for darker docs theme */
+.dark\:bg-fd-background {
+  background-color: #0a0a0a !important;
+}

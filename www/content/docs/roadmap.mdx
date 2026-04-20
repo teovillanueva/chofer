@@ -1,0 +1,51 @@
+---
+title: Roadmap
+description: Current development status and planned features.
+---
+
+Chofer is under active development. The TUI skeleton (repos, sessions, agents, command palette, navigation) is complete. Current focus is on PTY-based agent execution and terminal rendering.
+
+## v1 Phases
+
+| Phase | Status | Description |
+|-------|--------|-------------|
+| 1. Native PTY Integration | Complete | Spawn agents as real PTY processes |
+| 2. Terminal Emulation | In progress | Parse VT sequences, screen buffer, scrollback |
+| 3. Context Layer | Planned | Bridge PTY layer with Solid.js reactivity |
+| 4. Terminal Rendering | Planned | Render agent output in TUI with dirty-row optimization |
+| 5. Input Forwarding | Planned | Route keyboard input to focused agent |
+| 6. Lifecycle Management | Planned | Agent status tracking, restart, exit cleanup |
+| 7. Terminal Resize | Planned | Propagate dimension changes to PTYs |
+
+## What's done
+
+- Repository management (clone, remove, list)
+- Session management (git worktrees, per-repo)
+- Agent data model (create, remove, assign to sessions)
+- Sidebar with repo/session/agent tree
+- Keyboard navigation (Alt+arrows, Alt+1..9)
+- Command palette with registry pattern (Ctrl+K)
+- SQLite persistence with app state
+- PTY spawning via zig-pty with Bun FFI
+- Process cleanup on exit
+
+## What's next
+
+- Terminal emulation via libghostty-vt (Ghostty's VT parser)
+- Live agent output with colors and ANSI formatting
+- Scrollback buffer for reviewing agent history
+- Input forwarding to focused agent PTY
+- Real-time agent status indicators
+- Terminal resize propagation
+
+## v2 ideas
+
+Features being considered for future releases:
+
+- **Detach/reattach** -- agents survive Chofer exit (background persistence)
+- **Split panes** -- multiple agent views side-by-side
+- **Terminal search** -- find text in agent output
+- **Copy mode** -- select and copy terminal text with keyboard
+- **Session templates** -- predefined agent configurations
+- **Agent pause/resume** -- SIGSTOP/SIGCONT
+- **Cross-repo overview** -- aggregate status view across all repositories

@@ -1,0 +1,106 @@
+---
+title: Architecture
+description: How Chofer is built - stack, layers, and data flow.
+---
+
+## Stack
+
+| Layer | Technology |
+|-------|-----------|
+| Runtime | [Bun](https://bun.sh) |
+| UI Framework | [Solid.js](https://solidjs.com) |
+| Terminal UI | [@opentui/solid](https://opentui.com) |
+| Database | SQLite via `bun:sqlite` |
+| PTY Management | zig-pty (native Zig library via Bun FFI) |
+| Terminal Emulation | libghostty-vt (Ghostty's VT parser) |
+| Logging | [Pino](https://getpino.io) |
+
+No build step required -- Bun runs TypeScript directly.
+
+## Layers
+
+Chofer uses a layered architecture with context-based state management:
+
+```
+┌─────────────────────────────────────────┐
+│  Presentation (Solid.js + @opentui)     │
+│  Sidebar, ContentArea, TabBar, Palette  │
+├─────────────────────────────────────────┤
+│  State Management (Contexts)            │
+│  SessionContext, CommandContext          │
+├─────────────────────────────────────────┤
+│  Command Layer (Registry + Effects)     │
+│  definitions, routing, shortcuts        │
+├─────────────────────────────────────────┤
+│  Service Layer                          │
+│  db, repository, session, agent, git    │
+├─────────────────────────────────────────┤
+│  Persistence (SQLite + Filesystem)      │
+│  ~/.chofer/data.db, repositories, PTYs  │
+└─────────────────────────────────────────┘
+```
+
+### Presentation
+
+Solid.js TUI components rendered via `@opentui/solid`. Components consume state from contexts and dispatch mutations.
+
+### State management
+
+Two context providers:
+- **SessionProvider** -- holds data state (repositories, sessions, agents, active selections)
+- **CommandProvider** -- holds interaction state (palette visibility, breadcrumb, confirm dialogs, toasts)
+
+`CommandProvider` wraps inside `SessionProvider` because commands need access to `useSession()`.
+
+### Command layer
+
+A registry-based pattern where commands are declarative definitions with metadata. Commands return `CommandEffect` objects that the `CommandContext` routes to the appropriate UI state change.
+
+### Service layer
+
+Thin wrappers around database and filesystem operations. Services handle git cloning, worktree creation, agent lifecycle, and SQLite queries.
+
+## Data flow
+
+**Example: Adding a repository**
+
+```
+User presses Ctrl+K
+  → CommandPalette opens
+  → User selects "Add Repository"
+  → execute() returns { type: "input", ... }
+  → CommandContext opens input mode
+  → User enters Git URL
+  → SessionContext.addRepository(url) called
+  → repositoryService clones repo to ~/.chofer/repositories/
+  → choferDb.insertRepo() persists to SQLite
+  → SessionContext setState() updates store
+  → Sidebar re-renders with new repo
+```
+
+## Directory structure
+
+```
+src/
+├── index.tsx              # Entry: render App to terminal
+├── App.tsx                # Root: SessionProvider → CommandProvider → Layout
+├── commands/
+│   ├── types.ts           # CommandId, CommandDefinition, CommandEffect
+│   ├── registry.ts        # Map-based command registry
+│   ├── definitions.ts     # 30+ command definitions
+│   ├── CommandContext.tsx  # Effect routing, keyboard handler
+│   └── shortcut.ts        # Shortcut parsing utilities
+├── contexts/
+│   └── SessionContext.tsx  # Central data store
+├── components/
+│   ├── Sidebar.tsx         # Repo/session/agent tree
+│   ├── ContentArea.tsx     # Main content with TabBar
+│   ├── CommandPalette.tsx  # Fuzzy search command dialog
+│   └── ConfirmDialog.tsx   # Yes/no confirmation
+└── services/
+    ├── db.ts              # SQLite schema + queries
+    ├── repository.ts      # Clone/remove repos
+    ├── session.ts         # Worktree management
+    ├── agent.ts           # Agent lifecycle
+    └── git.ts             # Git operations
+```

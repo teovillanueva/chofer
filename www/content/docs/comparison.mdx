@@ -1,0 +1,51 @@
+---
+title: Comparison
+description: How Chofer compares to Conductor, tmux, and standalone Claude Code.
+---
+
+## vs Conductor
+
+[Conductor](https://conductor.build) is a macOS GUI app for running parallel AI coding agents. Chofer is its terminal-native counterpart.
+
+| | Chofer | Conductor |
+|---|---|---|
+| **Interface** | Terminal TUI | macOS GUI (Tauri) |
+| **Platform** | macOS, Linux | macOS only |
+| **Agents** | Claude Code, Codex (raw CLI) | Claude Code, Codex (SDK) |
+| **Isolation** | Git worktrees | Git worktrees |
+| **Price** | Free, open source (MIT) | Free (for now) |
+| **Diff review** | Via agents / git CLI | Built-in diff viewer |
+| **Requirements** | Bun, terminal | macOS, GitHub CLI |
+
+**When to use Chofer:** You live in the terminal, want cross-platform support, or prefer open source tools you can modify.
+
+**When to use Conductor:** You want a polished GUI with built-in diff review, PR creation, and checkpoint management.
+
+## vs tmux / zellij
+
+Terminal multiplexers like tmux and zellij manage generic shell sessions. Chofer is purpose-built for AI agents.
+
+| | Chofer | tmux/zellij |
+|---|---|---|
+| **Purpose** | AI agent orchestration | General terminal multiplexing |
+| **Organization** | Repo → Session → Agent hierarchy | Flat sessions/windows/panes |
+| **Agent awareness** | Tracks agent status (running/stopped/error) | No concept of agents |
+| **Worktree isolation** | Automatic per session | Manual setup |
+| **Command palette** | Built-in (Ctrl+K) | Plugin-based |
+| **Persistence** | SQLite-backed state | Session save/restore |
+
+## vs Claude Code (standalone)
+
+Running `claude` directly in a terminal works for single tasks. Chofer adds orchestration.
+
+| | Chofer | Claude Code alone |
+|---|---|---|
+| **Parallel agents** | Multiple agents across repos | One instance per terminal |
+| **Isolation** | Automatic worktree per session | Manual branch management |
+| **Switching** | Alt+1..9 between agents | Alt-tab between terminals |
+| **Overview** | Sidebar shows all agents/status | Check each terminal manually |
+| **Overhead** | Minimal (TUI wrapper) | Zero |
+
+**When to use standalone Claude Code:** Single focused task, quick one-off, no need for parallelism.
+
+**When to use Chofer:** Multiple repos, multiple features in flight, want to monitor several agents at once.

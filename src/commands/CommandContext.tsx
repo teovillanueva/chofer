@@ -5,6 +5,7 @@ import { useSession } from "../contexts/SessionContext";
 import { useTerminal } from "../contexts/TerminalContext";
 import type { CommandEffect, PaletteCommand } from "./types";
 import { getAvailableCommands, getCommand, getAllCommands } from "./registry";
+import { logger } from "../services/logger";
 import { matchesShortcut } from "./shortcut";
 import { registerAllCommands } from "./definitions";
 import { encodeKeyForEmulator } from "../terminal/key-encoder";
@@ -20,14 +21,15 @@ export function classifyKeyAction(
   focusMode: boolean,
   keyName: string,
   ctrl: boolean,
+  alt: boolean,
   activeAgent: { status: string } | undefined,
   overlayOpen: boolean,
 ): "exit-focus" | "enter-focus" | "forward-to-pty" | "show-toast" | "passthrough" {
   if (focusMode) {
-    if (ctrl && keyName === "escape") return "exit-focus";
+    if (alt && keyName === "escape") return "exit-focus";
     return "forward-to-pty";
   }
-  if (!overlayOpen && keyName === "return" && activeAgent) {
+  if (!overlayOpen && keyName === "i" && ctrl && activeAgent) {
     if (activeAgent.status === "running") return "enter-focus";
     if (activeAgent.status === "stopped" || activeAgent.status === "error") return "show-toast";
   }
@@ -74,6 +76,12 @@ export function CommandProvider(props: ParentProps) {
 
   // Register all commands (has access to session context)
   registerAllCommands();
+
+  // DIAGNOSTIC: heartbeat to verify event loop is alive
+  const heartbeatId = setInterval(() => {
+    logger.debug({ tick: Date.now() }, "HEARTBEAT");
+  }, 2000);
+  onCleanup(() => clearInterval(heartbeatId));
 
   // ── Palette state ────────────────────────────────────────────────
 
@@ -228,9 +236,25 @@ export function CommandProvider(props: ParentProps) {
       session.focusMode,
       e.name,
       e.ctrl,
+      e.option,
       session.activeAgent,
       anyOverlayOpen(),
     );
+
+    // DEBUG: log every keypress to diagnose keyboard issues
+    logger.debug({
+      key: e.name,
+      ctrl: e.ctrl,
+      alt: e.option,
+      shift: e.shift,
+      sequence: e.sequence,
+      eventType: e.eventType,
+      action,
+      focusMode: session.focusMode,
+      hasAgent: !!session.activeAgent,
+      agentStatus: session.activeAgent?.status,
+      overlayOpen: anyOverlayOpen(),
+    }, "KEY_EVENT");
 
     if (action === "exit-focus") {
       e.preventDefault();
@@ -327,14 +351,18 @@ export function CommandProvider(props: ParentProps) {
     }
 
     // Alt+Left/Right: navigate agents
-    if (e.option && (e.name === "left" || e.name === "right")) {
+    // Standard xterm: e.option with "left"/"right"
+    // macOS default: Alt+Left sends \x1bb (word back), Alt+Right sends \x1bf (word fwd)
+    const isAltLeft = (e.option && e.name === "left") || e.sequence === "\x1bb";
+    const isAltRight = (e.option && e.name === "right") || e.sequence === "\x1bf";
+    if (isAltLeft || isAltRight) {
       e.preventDefault();
       const agents = session.activeSession?.agents;
       if (!agents || agents.length === 0) return;
       const activeId = session.activeSession?.activeAgentId;
       const currentIdx = agents.findIndex((a) => a.id === activeId);
       const nextIdx =
-        e.name === "left"
+        isAltLeft
           ? (currentIdx - 1 + agents.length) % agents.length
           : (currentIdx + 1) % agents.length;
       const nextAgent = agents[nextIdx];

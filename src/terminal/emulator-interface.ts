@@ -11,6 +11,7 @@ import type {
   TerminalScrollState,
   DirtyTerminalUpdate,
   TerminalModes,
+  RGB,
 } from './types.ts';
 
 /** v1 terminal emulator interface. */
@@ -45,6 +46,9 @@ export interface ITerminalEmulator {
   /** Get incremental dirty update (only changed rows). */
   getDirtyUpdate(scrollState: TerminalScrollState): DirtyTerminalUpdate;
 
+  /** Force next getDirtyUpdate to return a full update (e.g. after switching views). */
+  markFullDirty(): void;
+
   /** Get full terminal state (forces complete rebuild). */
   getTerminalState(): TerminalState;
 
@@ -68,4 +72,7 @@ export interface ITerminalEmulator {
 
   /** Subscribe to terminal mode changes (DECSET/DECRST). */
   onModeChange(callback: (modes: TerminalModes, prevModes?: TerminalModes) => void): () => void;
+
+  /** Get the configured default background color (from host terminal detection). */
+  getBackgroundColor(): RGB;
 }

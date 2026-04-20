@@ -12,6 +12,14 @@ import { DEFAULT_COLS, DEFAULT_ROWS, DEFAULT_FILE } from './types';
 const READ_BUFFER_SIZE = 65536;
 const DRAIN_YIELD_INTERVAL = 8;
 
+/**
+ * Yield to the event loop via a macrotask (setTimeout).
+ * Unlike Bun.sleep(0) or Promise.resolve() which resolve as microtasks,
+ * this allows IO events (keyboard input) to be processed between data drains.
+ */
+const yieldToEventLoop = (): Promise<void> =>
+  new Promise((resolve) => setTimeout(resolve, 0));
+
 type WakeupReadResult = { done: true; value?: Uint8Array } | { done: false; value: Uint8Array };
 
 interface WakeupReader {
@@ -243,17 +251,9 @@ export class Terminal implements IPty {
     if (this._readLoop) return;
     this._readLoop = true;
 
-    const wakeupFd = lib.symbols.bun_pty_dup_wakeup_fd(this.handle);
-    if (wakeupFd < 0) {
-      this._switchToPollingFallback('wakeup fd unavailable');
-      return;
-    }
-
-    this._wakeupFd = wakeupFd;
-    const reader = Bun.file(wakeupFd).stream().getReader();
-    this._wakeupReader = reader;
-    void this._runWakeupLoop(reader);
-    this._scheduleDrain();
+    // DIAGNOSTIC: Skip Bun.file(fd).stream() — suspected event loop blocker.
+    // Force polling mode which uses setTimeout-based yields exclusively.
+    this._switchToPollingFallback('forced polling (diagnostic)');
   }
 
   private async _runWakeupLoop(reader: WakeupReader): Promise<void> {
@@ -339,7 +339,7 @@ export class Terminal implements IPty {
         chunksSinceYield += 1;
         if (chunksSinceYield >= DRAIN_YIELD_INTERVAL) {
           chunksSinceYield = 0;
-          await Bun.sleep(0);
+          await yieldToEventLoop();
         }
         continue;
       }
@@ -364,7 +364,11 @@ export class Terminal implements IPty {
 
     if (this._drainRequested && this._readLoop && !this._closing && !this._pollingFallback) {
       this._drainRequested = false;
-      this._scheduleDrain();
+      // Yield to macrotask queue before re-draining to let IO events (keyboard) process
+      await yieldToEventLoop();
+      if (this._readLoop && !this._closing && !this._pollingFallback) {
+        this._scheduleDrain();
+      }
       return;
     }
 
@@ -386,7 +390,7 @@ export class Terminal implements IPty {
         if (data.length > 0) {
           this._onData.fire(data);
         }
-        await Bun.sleep(0);
+        await yieldToEventLoop();
         continue;
       }
 
@@ -403,7 +407,7 @@ export class Terminal implements IPty {
       // Check for foreground process changes during polling
       this._checkForegroundProcessChange();
 
-      await Bun.sleep(1);
+      await new Promise((resolve) => setTimeout(resolve, 1));
     }
   }
 

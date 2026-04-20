@@ -1,0 +1,94 @@
+---
+title: Installation
+description: Install Chofer on macOS or Linux.
+---
+
+## Requirements
+
+Before installing Chofer, make sure you have:
+
+- **[Bun](https://bun.sh)** runtime (v1.1.0+)
+- **macOS** or **Linux** (Windows support planned)
+- **Git** installed and available in your `$PATH`
+- At least one AI CLI agent installed:
+  - [Claude Code](https://docs.anthropic.com/en/docs/claude-code) (`claude`)
+  - [Codex CLI](https://github.com/openai/codex) (`codex`)
+
+## Install
+
+### curl (recommended)
+
+```bash
+curl -fsSL https://chofer.dev/install | bash
+```
+
+### Package managers
+
+```bash
+# bun
+bun install -g chofer
+
+# npm
+npm install -g chofer
+
+# homebrew
+brew install teovillanueva/tap/chofer
+```
+
+## Verify installation
+
+```bash
+chofer --version
+```
+
+## First run
+
+Launch Chofer:
+
+```bash
+chofer
+```
+
+On first launch, Chofer will:
+
+1. Create the data directory at `~/.chofer/`
+2. Initialize the SQLite database at `~/.chofer/data.db`
+3. Show the home screen with an empty sidebar
+
+Press `Ctrl+K` to open the command palette and add your first repository.
+
+## Agent setup
+
+Chofer spawns AI agents as raw CLI processes. You need to have them installed and authenticated independently.
+
+### Claude Code
+
+```bash
+# Install
+npm install -g @anthropic-ai/claude-code
+
+# Authenticate (follow the prompts)
+claude
+```
+
+### Codex CLI
+
+```bash
+# Install
+npm install -g @openai/codex
+
+# Set your API key
+export OPENAI_API_KEY=sk-...
+```
+
+Chofer does not manage agent authentication. It simply spawns `claude` or `codex` in a PTY within the session's worktree directory.
+
+## Uninstall
+
+```bash
+# Remove the binary
+bun remove -g chofer
+
+# Optionally remove data
+rm -rf ~/.chofer
+```

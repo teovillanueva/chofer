@@ -14,7 +14,7 @@ import type {
   TerminalModes,
 } from './types.ts';
 import type { TerminalColors } from './terminal-colors.ts';
-import { getDefaultColors } from './terminal-colors.ts';
+import { getDefaultColors, rgbFromPacked } from './terminal-colors.ts';
 import { GhosttyVtTerminal } from './native-terminal.ts';
 import { ScrollbackCache } from './scrollback-cache.ts';
 import { buildDirtyUpdate } from './dirty-state.ts';
@@ -89,6 +89,11 @@ export class ChoferEmulator implements ITerminalEmulator {
     for (const cb of this.updateCallbacks) {
       cb();
     }
+  }
+
+  /** Force next getDirtyUpdate to return a full update (e.g. after switching views). */
+  markFullDirty(): void {
+    this.cachedState = null;
   }
 
   /** Resize terminal. Forces full rebuild on next getDirtyUpdate. */
@@ -281,6 +286,11 @@ export class ChoferEmulator implements ITerminalEmulator {
     return () => {
       this.modeChangeCallbacks.delete(callback);
     };
+  }
+
+  /** Get the configured default background color. */
+  getBackgroundColor(): { r: number; g: number; b: number } {
+    return rgbFromPacked(this.colors.background);
   }
 
   /** Check for mode changes and notify subscribers. */

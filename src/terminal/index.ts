@@ -13,4 +13,4 @@ export type {
   TerminalModes,
 } from './types.ts';
 export type { TerminalColors } from './terminal-colors.ts';
-export { getDefaultColors } from './terminal-colors.ts';
+export { getDefaultColors, setDetectedColors } from './terminal-colors.ts';

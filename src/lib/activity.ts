@@ -1,24 +1,28 @@
 /**
- * Shared activity state logic for TabBar and Sidebar.
+ * Hook-driven activity state logic for TabBar and Sidebar.
  *
  * Activity states:
- * - "active"     : agent has unread output (green/cyan dot)
- * - "idle"       : agent running but no unread output (gray dot)
- * - "needs-input": agent is waiting for user input (yellow dot)
- * - "none"       : agent stopped/error or is currently focused (no dot)
+ * - "thinking" : agent is processing / running tools (animated spinner, cyan)
+ * - "waiting"  : agent needs user input (yellow filled circle)
+ * - "done"     : agent finished a response (green check mark)
+ * - "idle"     : nothing happening — stopped PTY, viewed/acknowledged, or no events yet (gray hollow circle)
+ * - "none"     : focused agent tab (hidden, no indicator)
  *
- * v1 heuristic for "needs-input": not currently detected.
- * Future versions could check for prompt patterns in terminal output.
- * For now, "needs-input" is never returned -- agents are either active, idle, or none.
+ * Transitions are driven by OSC 777 events parsed from PTY output
+ * by status-watcher, and by the "view" action when focusing an agent.
  */
 
 import type { AgentStatus } from "../services/types";
+import type { HookAgentState } from "../services/status-watcher";
 
-export type ActivityState = "active" | "idle" | "needs-input" | "none";
+export type ActivityState = "thinking" | "waiting" | "done" | "idle" | "none";
+
+export type { HookAgentState };
 
 export interface ActivityDisplay {
   dot: string;
   color: string;
+  animated: boolean;
 }
 
 /**
@@ -26,24 +30,27 @@ export interface ActivityDisplay {
  *
  * @param agentStatus - The agent's process status (running, stopped, etc.)
  * @param isFocused   - Whether this agent's tab is currently focused
- * @param hasUnread   - Whether the agent has new unread output since last viewed
+ * @param hookState   - Hook-driven state from status-watcher
  */
 export function getAgentActivityState(
   agentStatus: AgentStatus,
   isFocused: boolean,
-  hasUnread: boolean,
+  hookState: HookAgentState,
 ): ActivityState {
-  // Stopped or error agents: no activity
-  if (agentStatus === "stopped" || agentStatus === "error") return "none";
+  // Stopped or error agents → idle (gray circle)
+  if (agentStatus === "stopped" || agentStatus === "error") return "idle";
 
-  // Currently focused: no dot (user is viewing it)
+  // Currently focused → no indicator
   if (isFocused) return "none";
 
-  // Has unread output: active
-  if (hasUnread) return "active";
-
-  // Running but no unread: idle
-  if (agentStatus === "running") return "idle";
+  // Running agent: use hook state to determine activity
+  if (agentStatus === "running") {
+    if (hookState === "thinking") return "thinking";
+    if (hookState === "waiting") return "waiting";
+    if (hookState === "done") return "done";
+    // "unknown" → idle (nothing happening yet or state was cleared by viewing)
+    return "idle";
+  }
 
   return "none";
 }
@@ -53,25 +60,28 @@ export function getAgentActivityState(
  */
 export function getActivityDisplay(state: ActivityState): ActivityDisplay {
   switch (state) {
-    case "active":
-      return { dot: "\u25CF", color: "cyan" }; // filled circle, cyan
+    case "thinking":
+      return { dot: "\u25CF", color: "cyan", animated: true }; // filled circle cyan; TabBar overrides with spinner
+    case "waiting":
+      return { dot: "\u25CF", color: "yellow", animated: false }; // filled circle, yellow
+    case "done":
+      return { dot: "\u2714", color: "green", animated: false }; // heavy check mark, green
     case "idle":
-      return { dot: "\u25CB", color: "gray" }; // hollow circle, gray
-    case "needs-input":
-      return { dot: "\u25CF", color: "yellow" }; // filled circle, yellow
+      return { dot: "\u25CB", color: "gray", animated: false }; // hollow circle, gray
     case "none":
-      return { dot: "", color: "" };
+      return { dot: "", color: "", animated: false };
   }
 }
 
 /**
  * Aggregate activity states for a session (highest priority wins).
- * Priority: needs-input (yellow) > active (cyan) > idle (gray) > none
+ * Priority: thinking > waiting > done > idle > none
  */
 export function aggregateActivityStates(states: ActivityState[]): ActivityState {
   const priority: Record<ActivityState, number> = {
-    "needs-input": 3,
-    active: 2,
+    thinking: 4,
+    waiting: 3,
+    done: 2,
     idle: 1,
     none: 0,
   };

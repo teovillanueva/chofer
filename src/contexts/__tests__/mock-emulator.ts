@@ -40,6 +40,10 @@ export function createMockEmulator(cols = 80, rows = 24): MockEmulator {
       // no-op
     },
 
+    markFullDirty(): void {
+      // no-op
+    },
+
     reset(): void {
       // no-op
     },
@@ -115,6 +119,10 @@ export function createMockEmulator(cols = 80, rows = 24): MockEmulator {
       _callback: (modes: TerminalModes, prevModes?: TerminalModes) => void,
     ): () => void {
       return () => {};
+    },
+
+    getBackgroundColor(): { r: number; g: number; b: number } {
+      return { r: 0, g: 0, b: 0 };
     },
 
     // MockEmulator-specific methods

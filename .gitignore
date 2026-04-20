@@ -41,3 +41,5 @@ native/zig-pty/.zig-cache/
 native/zig-ghostty-wrapper/zig-out/
 native/zig-ghostty-wrapper/.zig-cache/
 native/zig-ghostty-wrapper/zig-pkg/
+
+references
